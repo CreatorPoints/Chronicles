@@ -1,0 +1,16 @@
+.content-box,
+h1,
+h2,
+p {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+.entry-overlay {
+  display: none !important;
+}
+
+.entry-prompt {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
