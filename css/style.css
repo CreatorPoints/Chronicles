@@ -759,7 +759,7 @@ section.is-visible .cta-header {
   }
 }
 
-@media (max-width: 860px), (max-height: 500px) {
+@media (max-width: 860px), (max-height: 500px), (hover: none) and (pointer: coarse) {
   html {
     height: auto;
     min-height: 100%;
@@ -767,6 +767,7 @@ section.is-visible .cta-header {
     overflow-y: auto;
     overscroll-behavior-x: none;
     overscroll-behavior-y: auto;
+    scroll-snap-type: none;
   }
   body {
     width: 100%;
@@ -780,15 +781,34 @@ section.is-visible .cta-header {
   section {
     width: 100%;
     height: auto;
-    min-height: 100vh;
-    min-height: 100dvh;
-    padding: 96px 16px 60px 16px;
+    min-height: 0;
+    padding: 28px 16px;
+    scroll-snap-align: none;
+  }
+  section:first-of-type {
+    padding: 104px 16px 28px 16px;
+  }
+  section:last-of-type {
+    padding: 40px 16px 88px 16px;
   }
   .cta-slide {
     background: #000;
   }
   .cta-hills {
     display: none;
+  }
+  .content-box,
+  .cta-header,
+  .hero-cta-btn {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .floating-flank {
+    display: none !important;
+  }
+  .village-fallback-grid {
+    display: grid !important;
   }
   .content-box {
     padding: 22px 18px;
@@ -809,7 +829,8 @@ section.is-visible .cta-header {
     line-height: 1.5;
   }
   .top-bar {
-    padding: 10px 14px 14px 14px;
+    padding: 10px 14px 16px 14px;
+    background: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.94) 80%, rgba(0, 0, 0, 0) 100%);
     flex-wrap: wrap;
     row-gap: 8px;
     column-gap: 8px;
@@ -930,7 +951,13 @@ section.is-visible .cta-header {
 
 @media (max-width: 480px) {
   section {
-    padding: 104px 12px 58px 12px;
+    padding: 24px 12px;
+  }
+  section:first-of-type {
+    padding-top: 108px;
+  }
+  section:last-of-type {
+    padding-bottom: 84px;
   }
   .content-box,
   .faq-box {
@@ -963,7 +990,10 @@ section.is-visible .cta-header {
 
 @media (max-width: 360px) {
   section {
-    padding: 112px 10px 54px 10px;
+    padding: 20px 10px;
+  }
+  section:first-of-type {
+    padding-top: 114px;
   }
   .top-bar-nav a {
     font-size: 10.5px;
@@ -1003,7 +1033,13 @@ section.is-visible .cta-header {
     font-size: 13px;
   }
   section {
-    padding: 48px 16px 52px 16px;
+    padding: 20px 16px;
+  }
+  section:first-of-type {
+    padding-top: 56px;
+  }
+  section:last-of-type {
+    padding-bottom: 56px;
   }
   .scroll-pill {
     bottom: 10px;
