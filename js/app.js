@@ -347,10 +347,10 @@ window.addEventListener('resize', () => {
 });
 
 window.addEventListener('wheel', (event) => {
-  const faqScroll = event.target.closest('.faq-scroll-container');
-  if (faqScroll && faqScroll.scrollHeight > faqScroll.clientHeight) {
-    const atTop = faqScroll.scrollTop <= 0 && event.deltaY < 0;
-    const atBottom = faqScroll.scrollTop + faqScroll.clientHeight >= faqScroll.scrollHeight - 1 && event.deltaY > 0;
+  const scrollable = event.target.closest('.faq-scroll-container, .content-box');
+  if (scrollable && scrollable.scrollHeight > scrollable.clientHeight + 1) {
+    const atTop = scrollable.scrollTop <= 0 && event.deltaY < 0;
+    const atBottom = scrollable.scrollTop + scrollable.clientHeight >= scrollable.scrollHeight - 1 && event.deltaY > 0;
     if (!atTop && !atBottom) {
       return;
     }
@@ -409,11 +409,11 @@ window.addEventListener('touchstart', (event) => {
 }, { passive: true });
 
 window.addEventListener('touchend', (event) => {
-  const faqScroll = event.target.closest('.faq-scroll-container');
-  if (faqScroll && faqScroll.scrollHeight > faqScroll.clientHeight) {
+  const scrollable = event.target.closest('.faq-scroll-container, .content-box');
+  if (scrollable && scrollable.scrollHeight > scrollable.clientHeight + 1) {
     const deltaY = touchStartY - event.changedTouches[0].clientY;
-    const atTop = faqScroll.scrollTop <= 0 && deltaY < 0;
-    const atBottom = faqScroll.scrollTop + faqScroll.clientHeight >= faqScroll.scrollHeight - 1 && deltaY > 0;
+    const atTop = scrollable.scrollTop <= 0 && deltaY < 0;
+    const atBottom = scrollable.scrollTop + scrollable.clientHeight >= scrollable.scrollHeight - 1 && deltaY > 0;
     if (!atTop && !atBottom) {
       return;
     }
