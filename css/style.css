@@ -428,124 +428,6 @@ section.is-visible .cta-header {
   transform: translateY(-50%) translateX(24px);
 }
 
-.top-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  padding: 14px 36px 20px 36px;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 65%, rgba(0, 0, 0, 0) 100%);
-  z-index: 100;
-  pointer-events: none;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.top-bar-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  pointer-events: auto;
-}
-
-.brand-title {
-  font-family: 'DynaPuff', cursive;
-  font-size: 20px;
-  font-weight: 700;
-  color: #ffeb3b;
-  letter-spacing: -0.01em;
-}
-
-.brand-separator {
-  color: rgba(255, 255, 255, 0.35);
-  font-size: 18px;
-  user-select: none;
-}
-
-.hackclub-link {
-  display: inline-flex;
-  align-items: center;
-  transition: transform 0.2s ease, opacity 0.2s ease;
-}
-
-.hackclub-link:hover {
-  transform: scale(1.04);
-  opacity: 0.9;
-}
-
-.hackclub-flag {
-  height: 28px;
-  width: auto;
-  display: block;
-}
-
-.top-bar-right {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  pointer-events: auto;
-}
-
-.top-bar-nav {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-family: 'Gaegu', cursive;
-  font-size: 19px;
-  letter-spacing: 0.02em;
-}
-
-.top-bar-nav a {
-  color: #e2e8f0;
-  text-decoration: none;
-  transition: color 0.2s ease, opacity 0.2s ease;
-}
-
-.top-bar-nav a:hover {
-  color: #ffeb3b;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.top-nav-sep {
-  color: rgba(255, 255, 255, 0.3);
-  user-select: none;
-}
-
-.top-nav-item {
-  color: #94a3b8;
-  user-select: none;
-}
-
-.audio-toggle-btn {
-  background: rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(255, 235, 59, 0.4);
-  color: #ffeb3b;
-  cursor: pointer;
-  padding: 3px 10px;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: 'Gaegu', cursive;
-  font-size: 18px;
-  letter-spacing: 0.02em;
-  line-height: 1;
-  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
-  user-select: none;
-}
-
-.audio-toggle-btn:hover {
-  background: rgba(255, 235, 59, 0.15);
-  border-color: #ffeb3b;
-  transform: translateY(-1px);
-}
-
-.audio-toggle-btn:active {
-  transform: translateY(1px);
-}
-
 .audio-toggle-btn .audio-icon-muted {
   display: none;
 }
@@ -722,13 +604,6 @@ section.is-visible .cta-header {
 }
 
 @media (max-width: 1120px) {
-  .top-bar {
-    padding: 12px 20px 16px 20px;
-  }
-  .top-bar-nav {
-    font-size: 17px;
-    gap: 8px;
-  }
   .floating-flank {
     display: none !important;
   }
@@ -827,52 +702,6 @@ section.is-visible .cta-header {
   p {
     font-size: clamp(15px, 4vw, 18px);
     line-height: 1.5;
-  }
-  .top-bar {
-    padding: 10px 14px 16px 14px;
-    background: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.94) 80%, rgba(0, 0, 0, 0) 100%);
-    flex-wrap: wrap;
-    row-gap: 8px;
-    column-gap: 8px;
-  }
-  .top-bar-left {
-    order: 1;
-    gap: 8px;
-  }
-  .brand-title {
-    font-size: 18px;
-  }
-  .hackclub-flag {
-    height: 22px;
-  }
-  .top-bar-right {
-    display: contents;
-  }
-  .audio-toggle-btn {
-    order: 2;
-    padding: 5px 11px;
-    font-size: 14px;
-  }
-  .top-bar-nav {
-    order: 3;
-    width: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    scrollbar-width: none;
-    padding-bottom: 2px;
-  }
-  .top-nav-sep {
-    display: none;
-  }
-  .top-bar-nav a {
-    color: #ccc;
-    font-size: 11.5px;
-    background: rgba(255, 255, 255, 0.08);
-    padding: 3px 8px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    white-space: nowrap;
   }
   .village-showcase {
     max-width: 100%;
@@ -995,10 +824,6 @@ section.is-visible .cta-header {
   section:first-of-type {
     padding-top: 114px;
   }
-  .top-bar-nav a {
-    font-size: 10.5px;
-    padding: 2px 6px;
-  }
   .village-fallback-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 6px;
@@ -1009,29 +834,6 @@ section.is-visible .cta-header {
 }
 
 @media (max-height: 500px) {
-  .top-bar {
-    padding: 8px 14px 10px 14px;
-    flex-wrap: nowrap;
-  }
-  .top-bar-right {
-    display: inline-flex;
-    order: 2;
-    gap: 8px;
-  }
-  .top-bar-nav {
-    order: 0;
-    width: auto;
-    flex-wrap: nowrap;
-    gap: 6px;
-  }
-  .top-bar-nav a {
-    font-size: 11px;
-    padding: 2px 7px;
-  }
-  .audio-toggle-btn {
-    padding: 4px 10px;
-    font-size: 13px;
-  }
   section {
     padding: 20px 16px;
   }
