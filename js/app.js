@@ -241,12 +241,37 @@ updateAudioForScene(currentIndex);
 const entryOverlay = document.getElementById('entryOverlay');
 const entryPrompt = document.querySelector('.entry-prompt');
 const scrollPill = document.querySelector('.scroll-pill');
+const scrollPillText = scrollPill?.querySelector('span:first-child');
+const scrollPillArrow = scrollPill?.querySelector('.arrow');
+const scrollInstruction = document.querySelector('.scroll-instruction');
+const verticalMedia = window.matchMedia('(max-width: 860px), (max-height: 500px)');
+const isVerticalLayout = () => verticalMedia.matches;
 
-const updateScrollPill = (index) => {
-  if (scrollPill) {
-    scrollPill.classList.toggle('is-hidden', index >= sections.length - 1);
+const updateDirectionLabels = () => {
+  const vertical = isVerticalLayout();
+  if (scrollPillText) {
+    scrollPillText.textContent = vertical ? 'scroll down' : 'scroll right';
+  }
+  if (scrollPillArrow) {
+    scrollPillArrow.textContent = vertical ? '\u2193' : '\u2192';
+  }
+  if (scrollInstruction) {
+    scrollInstruction.textContent = vertical
+      ? 'Scroll down to begin your adventure \u2193'
+      : 'Scroll to begin your adventure \u2192';
   }
 };
+
+const updateScrollPill = (index) => {
+  if (!scrollPill) {
+    return;
+  }
+  const atLastSection = index >= sections.length - 1;
+  const atPageBottom = isVerticalLayout() && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40;
+  scrollPill.classList.toggle('is-hidden', atLastSection || atPageBottom);
+};
+
+updateDirectionLabels();
 
 const revealEntryPrompt = () => {
   if (entryPrompt) {
@@ -285,6 +310,9 @@ if (entryOverlay) {
 }
 
 const goToScene = (index) => {
+  if (isVerticalLayout()) {
+    return;
+  }
   const targetIndex = Math.max(0, Math.min(index, sections.length - 1));
   if (targetIndex === currentIndex && window.scrollX === targetIndex * window.innerWidth) {
     return;
@@ -307,6 +335,10 @@ const goToScene = (index) => {
   const startTime = performance.now();
 
   const step = (now) => {
+    if (isVerticalLayout()) {
+      isAnimating = false;
+      return;
+    }
     const elapsed = now - startTime;
     const progress = Math.min(elapsed / duration, 1);
     const easedProgress = easeInOutSine(progress);
@@ -327,7 +359,32 @@ const goToScene = (index) => {
   requestAnimationFrame(step);
 };
 
+const getVerticalSceneIndex = () => {
+  const viewportMid = window.innerHeight / 2;
+  let closestIdx = 0;
+  let closestDist = Infinity;
+  sections.forEach((sec, idx) => {
+    const rect = sec.getBoundingClientRect();
+    const secMid = rect.top + rect.height / 2;
+    const dist = Math.abs(secMid - viewportMid);
+    if (dist < closestDist) {
+      closestDist = dist;
+      closestIdx = idx;
+    }
+  });
+  return closestIdx;
+};
+
 window.addEventListener('scroll', () => {
+  if (isVerticalLayout()) {
+    const nextIndex = getVerticalSceneIndex();
+    if (nextIndex !== currentIndex) {
+      currentIndex = nextIndex;
+      updateAudioForScene(currentIndex);
+    }
+    updateScrollPill(currentIndex);
+    return;
+  }
   if (!isAnimating) {
     const nextIndex = Math.round(window.scrollX / window.innerWidth);
     if (nextIndex !== currentIndex) {
@@ -341,12 +398,28 @@ window.addEventListener('scroll', () => {
 updateScrollPill(currentIndex);
 
 window.addEventListener('resize', () => {
-  if (!isAnimating) {
+  updateDirectionLabels();
+  updateScrollPill(currentIndex);
+  if (!isVerticalLayout() && !isAnimating) {
     window.scrollTo(currentIndex * window.innerWidth, 0);
   }
 });
 
+verticalMedia.addEventListener('change', () => {
+  isAnimating = false;
+  updateDirectionLabels();
+  if (isVerticalLayout()) {
+    sections[currentIndex]?.scrollIntoView({ behavior: 'auto' });
+  } else {
+    window.scrollTo(currentIndex * window.innerWidth, 0);
+  }
+  updateScrollPill(currentIndex);
+});
+
 window.addEventListener('wheel', (event) => {
+  if (isVerticalLayout()) {
+    return;
+  }
   const scrollable = event.target.closest('.faq-scroll-container, .content-box');
   if (scrollable && scrollable.scrollHeight > scrollable.clientHeight + 1) {
     const atTop = scrollable.scrollTop <= 0 && event.deltaY < 0;
@@ -385,6 +458,10 @@ window.addEventListener('keydown', (event) => {
     return;
   }
 
+  if (isVerticalLayout()) {
+    return;
+  }
+
   if (event.key === 'ArrowDown' || event.key === 'ArrowRight' || event.key === 'PageDown' || (event.key === ' ' && !event.shiftKey)) {
     event.preventDefault();
     goToScene(currentIndex + 1);
@@ -404,11 +481,17 @@ let touchStartX = 0;
 let touchStartY = 0;
 
 window.addEventListener('touchstart', (event) => {
+  if (isVerticalLayout()) {
+    return;
+  }
   touchStartX = event.touches[0].clientX;
   touchStartY = event.touches[0].clientY;
 }, { passive: true });
 
 window.addEventListener('touchend', (event) => {
+  if (isVerticalLayout()) {
+    return;
+  }
   const scrollable = event.target.closest('.faq-scroll-container, .content-box');
   if (scrollable && scrollable.scrollHeight > scrollable.clientHeight + 1) {
     const deltaY = touchStartY - event.changedTouches[0].clientY;
@@ -446,7 +529,7 @@ const observer = new IntersectionObserver((entries) => {
     entry.target.classList.toggle('is-visible', entry.isIntersecting);
   });
 }, {
-  threshold: 0.35
+  threshold: 0.2
 });
 
 sections.forEach((section) => {

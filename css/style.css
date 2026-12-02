@@ -29,10 +29,23 @@ body {
   width: max-content;
   display: flex;
   flex-direction: row;
+  background-color: #000;
   background-image: url('../assets/bg.png');
   background-repeat: no-repeat;
   background-position: left bottom;
-  background-size: 400vw 100%;
+  background-size: auto 100%;
+}
+
+@media (min-aspect-ratio: 16/9) {
+  body {
+    background-size: 400vw auto;
+  }
+}
+
+@media (max-aspect-ratio: 16/9) {
+  body {
+    background-size: auto 100%;
+  }
 }
 
 section {
@@ -746,13 +759,41 @@ section.is-visible .cta-header {
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-height: 500px) {
+  html {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-x: none;
+    overscroll-behavior-y: auto;
+  }
+  body {
+    width: 100%;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    flex-direction: column;
+    background-image: none;
+    background-color: #000;
+  }
   section {
+    width: 100%;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
     padding: 96px 16px 60px 16px;
+  }
+  .cta-slide {
+    background: #000;
+  }
+  .cta-hills {
+    display: none;
   }
   .content-box {
     padding: 22px 18px;
-    max-height: 100%;
+    max-height: none;
+    overflow-y: visible;
     border-radius: 18px;
   }
   h1 {
@@ -848,7 +889,8 @@ section.is-visible .cta-header {
   }
   .faq-box {
     padding: 22px 18px;
-    max-height: 100%;
+    max-height: none;
+    overflow: visible;
     border-radius: 18px;
   }
   .faq-box h2 {
@@ -857,7 +899,8 @@ section.is-visible .cta-header {
     padding-bottom: 8px;
   }
   .faq-scroll-container {
-    padding-right: 6px;
+    padding-right: 0;
+    overflow-y: visible;
   }
   .faq-scroll-container h3 {
     font-size: 15.5px;
