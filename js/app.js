@@ -244,7 +244,7 @@ const scrollPill = document.querySelector('.scroll-pill');
 const scrollPillText = scrollPill?.querySelector('span:first-child');
 const scrollPillArrow = scrollPill?.querySelector('.arrow');
 const scrollInstruction = document.querySelector('.scroll-instruction');
-const verticalMedia = window.matchMedia('(max-width: 860px), (max-height: 500px)');
+const verticalMedia = window.matchMedia('(max-width: 860px), (max-height: 500px), (hover: none) and (pointer: coarse)');
 const isVerticalLayout = () => verticalMedia.matches;
 
 const updateDirectionLabels = () => {
@@ -408,9 +408,7 @@ window.addEventListener('resize', () => {
 verticalMedia.addEventListener('change', () => {
   isAnimating = false;
   updateDirectionLabels();
-  if (isVerticalLayout()) {
-    sections[currentIndex]?.scrollIntoView({ behavior: 'auto' });
-  } else {
+  if (!isVerticalLayout()) {
     window.scrollTo(currentIndex * window.innerWidth, 0);
   }
   updateScrollPill(currentIndex);
