@@ -270,14 +270,14 @@ section.is-visible .floating-flank {
   color: #ffeb3b;
 }
 
-.sponsor-credit a {
+.content-box a {
   color: #ffeb3b;
   text-decoration: underline;
   text-underline-offset: 3px;
   transition: opacity 0.2s ease;
 }
 
-.sponsor-credit a:hover {
+.content-box a:hover {
   opacity: 0.8;
 }
 
