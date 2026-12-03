@@ -63,6 +63,8 @@ section {
 
 .content-box {
   background-color: rgba(0, 0, 0, 0.5);
+  border-radius: 20px;
+  box-shadow: var(--hc-shadow-card, 0 8px 32px rgba(0, 0, 0, 0.45));
   padding: 40px 52px;
   max-width: 760px;
   max-height: 100%;
@@ -74,7 +76,7 @@ section {
   opacity: 0;
   transform: translateY(24px);
   will-change: opacity, transform;
-  transition: opacity 0.8s cubic-bezier(0.37, 0, 0.63, 1), transform 0.8s cubic-bezier(0.37, 0, 0.63, 1);
+  transition: opacity 0.8s var(--hc-ease-out, cubic-bezier(0.37, 0, 0.63, 1)), transform 0.8s var(--hc-ease-out, cubic-bezier(0.37, 0, 0.63, 1));
 }
 
 h1 {
@@ -157,7 +159,7 @@ section.is-visible .floating-flank {
   width: 140px;
   height: 128px;
   text-align: center;
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.25s var(--hc-ease-playful, cubic-bezier(0.34, 1.56, 0.64, 1)), border-color var(--hc-duration-base, 200ms) var(--hc-ease-out, ease), box-shadow var(--hc-duration-base, 200ms) var(--hc-ease-out, ease);
   user-select: none;
 }
 

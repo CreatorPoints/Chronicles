@@ -1,0 +1,23 @@
+:root {
+  --hc-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --hc-ease-playful: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --hc-duration-fast: 150ms;
+  --hc-duration-base: 200ms;
+  --hc-duration-medium: 300ms;
+  --hc-shadow-card: 0 8px 32px rgba(0, 0, 0, 0.45);
+}
+
+:focus-visible {
+  outline: 2px solid #ffeb3b;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
