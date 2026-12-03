@@ -272,13 +272,15 @@ section.is-visible .floating-flank {
 
 .content-box a {
   color: #ffeb3b;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  transition: opacity 0.2s ease;
+  background-color: rgba(255, 235, 59, 0.16);
+  padding: 1px 5px;
+  border-radius: 4px;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
 }
 
 .content-box a:hover {
-  opacity: 0.8;
+  background-color: rgba(255, 235, 59, 0.28);
 }
 
 section.is-visible .content-box {
