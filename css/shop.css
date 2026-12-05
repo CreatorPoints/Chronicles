@@ -1,0 +1,424 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  background-color: #0b192c;
+  background-image: url('../assets/bg.png');
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: cover;
+  background-attachment: fixed;
+  color: #fff;
+  font-family: 'Sniglet', cursive, sans-serif;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.top-bar,
+.shop-main {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+body.is-authenticated .top-bar,
+body.is-authenticated .shop-main {
+  opacity: 1;
+  visibility: visible;
+}
+
+.top-bar-nav a.is-current {
+  color: #ffeb3b;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.shop-main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 102px 24px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.shop-hero {
+  background: rgba(0, 0, 0, 0.56);
+  border: 1.5px solid rgba(255, 235, 59, 0.28);
+  border-radius: 20px;
+  padding: 24px 28px;
+  box-shadow: var(--hc-shadow-card, 0 8px 32px rgba(0, 0, 0, 0.45));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.shop-hero-text h1 {
+  font-family: 'DynaPuff', cursive;
+  font-size: clamp(28px, 4vw, 44px);
+  color: #ffeb3b;
+  margin-bottom: 6px;
+}
+
+.shop-hero-text p {
+  font-size: 16px;
+  color: #e2e8f0;
+}
+
+.shop-balance-card {
+  background: rgba(11, 25, 44, 0.84);
+  border: 1.5px solid rgba(255, 235, 59, 0.45);
+  border-radius: 16px;
+  padding: 14px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 200px;
+}
+
+.shop-balance-label {
+  font-family: 'Gaegu', cursive;
+  font-size: 16px;
+  color: #cbd5e1;
+}
+
+.shop-balance-value {
+  font-family: 'DynaPuff', cursive;
+  font-size: 24px;
+  color: #ffeb3b;
+}
+
+.shop-balance-sub {
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+.shop-banner {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(11, 25, 44, 0.9);
+  border: 1.5px solid rgba(255, 235, 59, 0.5);
+  color: #ffeb3b;
+  font-size: 15px;
+}
+
+.shop-banner.is-error {
+  border-color: #ef4444;
+  color: #fecaca;
+}
+
+.shop-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.shop-filter-btn {
+  background: rgba(11, 25, 44, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #e2e8f0;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-family: 'Gaegu', cursive;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.shop-filter-btn:hover,
+.shop-filter-btn.is-active {
+  border-color: #ffeb3b;
+  color: #ffeb3b;
+  background: rgba(255, 235, 59, 0.12);
+}
+
+.chronicles-shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+  gap: 18px;
+}
+
+.chronicles-shop-card {
+  background: rgba(11, 25, 44, 0.84);
+  border: 1.5px solid rgba(255, 235, 59, 0.28);
+  border-radius: 20px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(255, 235, 59, 0.04);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.chronicles-shop-card:hover {
+  transform: translateY(-3px);
+  border-color: #ffeb3b;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.65), 0 0 14px rgba(255, 235, 59, 0.28);
+}
+
+.chronicles-shop-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chronicles-shop-cat {
+  font-family: 'Gaegu', cursive;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffeb3b;
+  background: rgba(255, 235, 59, 0.12);
+  border: 1px solid rgba(255, 235, 59, 0.28);
+  border-radius: 999px;
+  padding: 2px 10px;
+  line-height: 1.3;
+}
+
+.chronicles-shop-price {
+  font-family: 'DynaPuff', cursive;
+  font-size: 13px;
+  color: #ffeb3b;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 235, 59, 0.45);
+  border-radius: 999px;
+  padding: 3px 10px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.chronicles-shop-price.is-na {
+  color: #cbd5e1;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.chronicles-shop-media {
+  height: 148px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chronicles-shop-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+}
+
+.chronicles-shop-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.chronicles-shop-title {
+  margin: 0;
+  font-family: 'DynaPuff', cursive;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #ffeb3b;
+}
+
+.chronicles-shop-desc {
+  margin: 0;
+  font-family: 'Sniglet', cursive;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: #e2e8f0;
+}
+
+.chronicles-shop-usd {
+  margin-top: auto;
+  padding-top: 4px;
+  font-family: 'Gaegu', cursive;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.chronicles-shop-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chronicles-shop-btn {
+  width: 100%;
+  border-radius: 999px;
+  padding: 10px 14px;
+  font-family: 'DynaPuff', cursive;
+  font-size: 14px;
+  font-weight: 700;
+  border: 1.5px solid #ffeb3b;
+  background: #ffeb3b;
+  color: #0b192c;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.chronicles-shop-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.chronicles-shop-btn:disabled {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.shop-orders-section {
+  background: rgba(0, 0, 0, 0.56);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.shop-orders-section h2 {
+  font-family: 'Gaegu', cursive;
+  font-size: 30px;
+  color: #ffeb3b;
+}
+
+.shop-orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.shop-order-row {
+  background: rgba(11, 25, 44, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.shop-order-meta {
+  font-size: 14px;
+  color: #cbd5e1;
+}
+
+.shop-empty-note {
+  font-size: 15px;
+  color: #cbd5e1;
+}
+
+.shop-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.shop-modal-card {
+  width: 100%;
+  max-width: 460px;
+  background: #0b192c;
+  border: 1.5px solid #ffeb3b;
+  border-radius: 20px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.shop-modal-card h2 {
+  font-family: 'DynaPuff', cursive;
+  color: #ffeb3b;
+  font-size: 24px;
+}
+
+.shop-modal-summary {
+  color: #e2e8f0;
+  font-size: 15px;
+}
+
+.shop-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.shop-modal-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  color: #cbd5e1;
+}
+
+.shop-modal-form input,
+.shop-modal-form textarea {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  padding: 9px 12px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.shop-modal-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.shop-cancel-btn {
+  border-radius: 999px;
+  padding: 10px 18px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #e2e8f0;
+  font-family: 'DynaPuff', cursive;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+@media (max-width: 860px), (max-height: 500px), (hover: none) and (pointer: coarse) {
+  html,
+  body {
+    background-image: none;
+    background-color: #000;
+  }
+  .shop-main {
+    padding: 112px 14px 48px;
+  }
+}
