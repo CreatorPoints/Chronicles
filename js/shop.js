@@ -53,9 +53,15 @@ function sanitizeImageSrc(rawUrl) {
     return '';
   }
   const trimmed = rawUrl.trim();
-  if (trimmed.startsWith('/assets/') || trimmed.startsWith('https://')) {
+  if (/^\/assets\/[a-zA-Z0-9_\/-]+\.(png|jpg|jpeg|webp|svg|gif)$/.test(trimmed)) {
     return trimmed;
   }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' && !parsed.username && !parsed.password) {
+      return parsed.toString();
+    }
+  } catch {}
   return '';
 }
 
