@@ -32,6 +32,11 @@ let shopState = {
   orders: []
 };
 let selectedOrderItem = null;
+let currentShopVersion = 0;
+let shopLoadInFlight = false;
+let shopReloadQueued = false;
+let shopStream = null;
+let fallbackPollTimer = null;
 
 function showBanner(message, isError = false) {
   shopStatusBanner.textContent = message;
@@ -209,32 +214,107 @@ function updateOrderSummary() {
 }
 
 async function loadShop() {
-  const res = await fetch('/auth/shop', { credentials: 'same-origin' });
-  if (res.status === 401) {
-    window.location.replace('/auth/login');
+  if (shopLoadInFlight) {
+    shopReloadQueued = true;
     return;
   }
-  if (res.status === 403) {
-    window.location.replace('/auth/hackatime/login');
-    return;
+  shopLoadInFlight = true;
+  try {
+    const res = await fetch('/auth/shop', { credentials: 'same-origin' });
+    if (res.status === 401) {
+      window.location.replace('/auth/login');
+      return;
+    }
+    if (res.status === 403) {
+      window.location.replace('/auth/hackatime/login');
+      return;
+    }
+    if (!res.ok) {
+      throw new Error('Failed to load shop.');
+    }
+    const data = await res.json();
+    currentShopVersion = Number(data.version || currentShopVersion);
+    shopState = {
+      framesBalance: Number(data.framesBalance || 0),
+      yswsEligible: Boolean(data.yswsEligible),
+      items: Array.isArray(data.items) ? data.items : [],
+      orders: Array.isArray(data.orders) ? data.orders : []
+    };
+    shopBalanceValue.textContent = `${shopState.framesBalance} Frames`;
+    shopEligibilityNote.textContent = shopState.yswsEligible
+      ? 'YSWS Eligible'
+      : `YSWS verification required (${data.verificationStatus || 'unknown'})`;
+
+    if (selectedOrderItem) {
+      const updatedSelected = shopState.items.find((item) => item.id === selectedOrderItem.id);
+      if (!updatedSelected || updatedSelected.frames_price === null || !updatedSelected.is_purchasable) {
+        closeOrderModal();
+        showBanner('This item is no longer available.', true);
+      } else {
+        selectedOrderItem = updatedSelected;
+        updateOrderSummary();
+      }
+    }
+
+    renderCatalog();
+    renderOrders();
+  } finally {
+    shopLoadInFlight = false;
+    if (shopReloadQueued) {
+      shopReloadQueued = false;
+      loadShop().catch(() => {});
+    }
   }
-  if (!res.ok) {
-    throw new Error('Failed to load shop.');
-  }
-  const data = await res.json();
-  shopState = {
-    framesBalance: Number(data.framesBalance || 0),
-    yswsEligible: Boolean(data.yswsEligible),
-    items: Array.isArray(data.items) ? data.items : [],
-    orders: Array.isArray(data.orders) ? data.orders : []
-  };
-  shopBalanceValue.textContent = `${shopState.framesBalance} Frames`;
-  shopEligibilityNote.textContent = shopState.yswsEligible
-    ? 'YSWS Eligible'
-    : `YSWS verification required (${data.verificationStatus || 'unknown'})`;
-  renderCatalog();
-  renderOrders();
 }
+
+function stopFallbackPoll() {
+  if (fallbackPollTimer) {
+    clearInterval(fallbackPollTimer);
+    fallbackPollTimer = null;
+  }
+}
+
+function startFallbackPoll() {
+  if (fallbackPollTimer) {
+    return;
+  }
+  fallbackPollTimer = setInterval(() => {
+    if (document.visibilityState === 'visible') {
+      loadShop().catch(() => {});
+    }
+  }, 8000);
+}
+
+function connectShopStream() {
+  if (shopStream || typeof window.EventSource !== 'function') {
+    if (typeof window.EventSource !== 'function') {
+      startFallbackPoll();
+    }
+    return;
+  }
+  shopStream = new EventSource('/auth/shop/stream', { withCredentials: true });
+  shopStream.addEventListener('open', () => {
+    stopFallbackPoll();
+  });
+  shopStream.addEventListener('shop_sync', (event) => {
+    try {
+      const payload = JSON.parse(event.data || '{}');
+      const nextVersion = Number(payload.version || 0);
+      if (nextVersion && nextVersion !== currentShopVersion) {
+        loadShop().catch(() => {});
+      }
+    } catch {}
+  });
+  shopStream.addEventListener('error', () => {
+    startFallbackPoll();
+  });
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && document.body.classList.contains('is-authenticated')) {
+    loadShop().catch(() => {});
+  }
+});
 
 async function verifySessionAndLoad() {
   try {
@@ -254,6 +334,7 @@ async function verifySessionAndLoad() {
     }
     document.body.classList.add('is-authenticated');
     await loadShop();
+    connectShopStream();
   } catch (err) {
     if (document.body.classList.contains('is-authenticated')) {
       showBanner(err.message || 'Failed to load shop.', true);
