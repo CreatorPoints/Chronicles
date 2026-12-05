@@ -33,6 +33,12 @@ body.is-authenticated .top-bar {
   visibility: visible;
 }
 
+.top-bar-nav a[aria-current="page"] {
+  color: #ffeb3b;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 @media (max-width: 860px), (max-height: 500px), (hover: none) and (pointer: coarse) {
   html,
   body {
