@@ -1,7 +1,9 @@
 User-agent: *
 Allow: /
 Disallow: /dashboard
+Disallow: /projects
 Disallow: /shop
+Disallow: /settings
 Disallow: /auth/
 
 Sitemap: https://chronicles.dino.icu/sitemap.xml
