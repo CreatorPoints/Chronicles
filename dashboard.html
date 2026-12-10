@@ -41,6 +41,33 @@
         <p>Welcome back to Chronicles. Here's where your hours stand right now.</p>
       </section>
 
+      <section class="dash-launch-card" aria-label="Launch countdown">
+        <h2>The ships are coming soon in these village!</h2>
+        <p class="dash-launch-sub">Launching on 24th March 2027 (IST)</p>
+        <div class="dash-countdown-grid" role="timer" aria-live="off">
+          <div class="dash-countdown-unit">
+            <strong class="dash-countdown-value" id="countdownMonths">0</strong>
+            <span class="dash-countdown-label">Months</span>
+          </div>
+          <div class="dash-countdown-unit">
+            <strong class="dash-countdown-value" id="countdownDays">0</strong>
+            <span class="dash-countdown-label">Days</span>
+          </div>
+          <div class="dash-countdown-unit">
+            <strong class="dash-countdown-value" id="countdownHours">00</strong>
+            <span class="dash-countdown-label">Hours</span>
+          </div>
+          <div class="dash-countdown-unit">
+            <strong class="dash-countdown-value" id="countdownMinutes">00</strong>
+            <span class="dash-countdown-label">Minutes</span>
+          </div>
+          <div class="dash-countdown-unit">
+            <strong class="dash-countdown-value" id="countdownSeconds">00</strong>
+            <span class="dash-countdown-label">Seconds</span>
+          </div>
+        </div>
+      </section>
+
       <section class="dash-stats-grid" aria-label="Hour statistics">
         <article class="dash-stat-card dash-stat-approved">
           <strong class="dash-stat-value" id="statApprovedHours">0.0h</strong>
@@ -59,9 +86,9 @@
 
     <nav class="dash-float-nav" aria-label="Dashboard navigation">
       <a href="/dashboard" aria-current="page">Dashboard</a>
-      <a href="/projects">Projects</a>
-      <a href="/shop">Shop</a>
-      <a href="/settings">Settings</a>
+      <span class="dash-nav-locked" aria-disabled="true" title="Unlocks on 24th March 2027 (IST)">Projects</span>
+      <span class="dash-nav-locked" aria-disabled="true" title="Unlocks on 24th March 2027 (IST)">Shop</span>
+      <span class="dash-nav-locked" aria-disabled="true" title="Unlocks on 24th March 2027 (IST)">Settings</span>
     </nav>
 
     <script src="/js/dashboard.js" defer></script>

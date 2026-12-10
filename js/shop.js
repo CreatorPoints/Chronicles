@@ -322,8 +322,14 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
+const LAUNCH_UTC_MS = Date.UTC(2027, 2, 23, 18, 30, 0);
+
 async function verifySessionAndLoad() {
   try {
+    if (Date.now() < LAUNCH_UTC_MS) {
+      window.location.replace('/dashboard');
+      return;
+    }
     const res = await fetch('/auth/me', { credentials: 'same-origin' });
     if (!res.ok) {
       window.location.replace('/auth/login');

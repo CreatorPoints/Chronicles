@@ -269,13 +269,28 @@ body.is-authenticated .dash-float-nav {
   color: #0b192c;
 }
 
+.dash-nav-locked {
+  font-family: 'DynaPuff', cursive;
+  font-size: 14px;
+  font-weight: 700;
+  color: #94a3b8;
+  opacity: 0.42;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  white-space: nowrap;
+  cursor: not-allowed;
+  pointer-events: none;
+  user-select: none;
+}
+
 @media (max-width: 520px) {
   .dash-float-nav {
     bottom: 14px;
     padding: 5px;
     gap: 4px;
   }
-  .dash-float-nav a {
+  .dash-float-nav a,
+  .dash-nav-locked {
     font-size: 12.5px;
     padding: 7px 12px;
   }
