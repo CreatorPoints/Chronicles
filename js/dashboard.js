@@ -120,7 +120,9 @@ const verifySession = async () => {
     }
     document.body.classList.add('is-authenticated');
     startCountdownLoop();
-    await loadDashboardStats();
+    if (Date.now() >= LAUNCH_UTC_MS) {
+      await loadDashboardStats();
+    }
   } catch {
     window.location.replace('/auth/login');
   }
