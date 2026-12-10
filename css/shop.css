@@ -48,7 +48,7 @@ body.is-authenticated .shop-main {
 .shop-main {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 102px 24px 64px;
+  padding: 102px 24px 108px;
   display: flex;
   flex-direction: column;
   gap: 22px;
@@ -419,6 +419,6 @@ body.is-authenticated .shop-main {
     background-color: #000;
   }
   .shop-main {
-    padding: 112px 14px 48px;
+    padding: 112px 14px 104px;
   }
 }
