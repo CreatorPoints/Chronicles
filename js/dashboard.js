@@ -3,40 +3,20 @@ const dashGreeting = document.getElementById('dashGreeting');
 const statApprovedHours = document.getElementById('statApprovedHours');
 const statAwaitingHours = document.getElementById('statAwaitingHours');
 const statNotShippedHours = document.getElementById('statNotShippedHours');
-const countdownMonths = document.getElementById('countdownMonths');
 const countdownDays = document.getElementById('countdownDays');
 const countdownHours = document.getElementById('countdownHours');
 const countdownMinutes = document.getElementById('countdownMinutes');
 const countdownSeconds = document.getElementById('countdownSeconds');
 
-const IST_OFFSET_MS = 19800000;
 const LAUNCH_UTC_MS = Date.UTC(2027, 2, 23, 18, 30, 0);
-const TARGET_IST_MS = Date.UTC(2027, 2, 24, 0, 0, 0);
 
 function padTwo(value) {
   return String(value).padStart(2, '0');
 }
 
 function computeIstCountdown(nowMs) {
-  const istMs = nowMs + IST_OFFSET_MS;
-  if (istMs >= TARGET_IST_MS) {
-    return { months: 0, days: 0, hours: 0, minutes: 0, seconds: 0 };
-  }
-  const istNow = new Date(istMs);
-  const y = istNow.getUTCFullYear();
-  const m = istNow.getUTCMonth();
-  const d = istNow.getUTCDate();
-  const H = istNow.getUTCHours();
-  const M = istNow.getUTCMinutes();
-  const S = istNow.getUTCSeconds();
-
-  let months = 0;
-  while (Date.UTC(y, m + months + 1, d, H, M, S) <= TARGET_IST_MS) {
-    months += 1;
-  }
-  const remainingMs = Math.max(0, TARGET_IST_MS - Date.UTC(y, m + months, d, H, M, S));
+  const remainingMs = Math.max(0, LAUNCH_UTC_MS - nowMs);
   return {
-    months,
     days: Math.floor(remainingMs / 86400000),
     hours: Math.floor((remainingMs % 86400000) / 3600000),
     minutes: Math.floor((remainingMs % 3600000) / 60000),
@@ -45,11 +25,10 @@ function computeIstCountdown(nowMs) {
 }
 
 function renderCountdown() {
-  if (!countdownMonths || !countdownDays || !countdownHours || !countdownMinutes || !countdownSeconds) {
+  if (!countdownDays || !countdownHours || !countdownMinutes || !countdownSeconds) {
     return;
   }
   const parts = computeIstCountdown(Date.now());
-  countdownMonths.textContent = String(parts.months);
   countdownDays.textContent = String(parts.days);
   countdownHours.textContent = padTwo(parts.hours);
   countdownMinutes.textContent = padTwo(parts.minutes);
@@ -57,7 +36,7 @@ function renderCountdown() {
 }
 
 function startCountdownLoop() {
-  if (!countdownMonths) {
+  if (!countdownDays) {
     return;
   }
   renderCountdown();
