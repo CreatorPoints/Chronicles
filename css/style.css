@@ -375,6 +375,15 @@ section.is-visible .cta-header {
   z-index: 10;
 }
 
+.cta-rsvp-wrap {
+  position: relative;
+  z-index: 10;
+  margin-top: 22px;
+  width: 100%;
+  max-width: 420px;
+  text-align: left;
+}
+
 .cta-hills {
   position: absolute;
   inset: 0;
@@ -879,6 +888,9 @@ section.is-visible .cta-header {
   .hero-cta-btn {
     font-size: 15px;
     padding: 10px 24px;
+  }
+  .cta-rsvp-wrap {
+    margin-top: 12px;
   }
   .village-fallback-grid .floating-card {
     height: 66px;
