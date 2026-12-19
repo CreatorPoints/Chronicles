@@ -84,10 +84,6 @@ const verifySession = async () => {
       window.location.replace('/auth/login');
       return;
     }
-    if (!data.hackatimeConnected) {
-      window.location.replace('/auth/hackatime/login');
-      return;
-    }
     const normalizedPath = window.location.pathname.replace(/\/+$/, '');
     if (Date.now() < LAUNCH_UTC_MS && normalizedPath !== '/dashboard' && normalizedPath !== '/dashboard.html') {
       window.location.replace('/dashboard');
