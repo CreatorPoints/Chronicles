@@ -231,10 +231,6 @@ async function loadShop() {
       window.location.replace('/auth/login');
       return;
     }
-    if (res.status === 403) {
-      window.location.replace('/auth/hackatime/login');
-      return;
-    }
     if (!res.ok) {
       throw new Error('Failed to load shop.');
     }
@@ -338,10 +334,6 @@ async function verifySessionAndLoad() {
     const data = await res.json();
     if (!data.authenticated) {
       window.location.replace('/auth/login');
-      return;
-    }
-    if (!data.hackatimeConnected) {
-      window.location.replace('/auth/hackatime/login');
       return;
     }
     document.body.classList.add('is-authenticated');
