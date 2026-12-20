@@ -31,13 +31,13 @@ audioFifth.volume = 0;
 
 const audioToggleBtn = document.getElementById('audioToggleBtn');
 const audioToggleText = document.getElementById('audioToggleText');
-let isMuted = true;
+let isMuted = false;
 const allAudios = [audioShore, audioGulls, audioForest, audioFifth];
 
 try {
   const savedMute = localStorage.getItem('chronicles_muted') ?? localStorage.getItem('gametale_muted');
-  if (savedMute === '0') {
-    isMuted = false;
+  if (savedMute === '1') {
+    isMuted = true;
   }
 } catch {}
 
@@ -60,8 +60,10 @@ const setMuted = (muted) => {
       audio._fadeToken = Symbol();
       if (audio._gainNode) {
         audio._gainNode.gain.value = 0;
+        audio.volume = 1;
+      } else {
+        audio.volume = 0;
       }
-      audio.volume = 0;
       audio.pause();
     });
   } else {
@@ -104,6 +106,7 @@ const initShoreAudioNodes = () => {
     const source = audioCtx.createMediaElementSource(audioShore);
     shoreGain = audioCtx.createGain();
     shoreGain.gain.value = audioShore.volume;
+    audioShore.volume = 1;
     audioShore._gainNode = shoreGain;
 
     if (audioCtx.createStereoPanner) {
@@ -115,6 +118,9 @@ const initShoreAudioNodes = () => {
       source.connect(shoreGain);
     }
     shoreGain.connect(audioCtx.destination);
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
   } catch {}
 };
 
@@ -155,16 +161,20 @@ const fadeAudio = (audio, targetVol, fadeDuration = 1200) => {
     const currentVol = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * progress));
     if (audio._gainNode) {
       audio._gainNode.gain.value = currentVol;
+      audio.volume = 1;
+    } else {
+      audio.volume = currentVol;
     }
-    audio.volume = currentVol;
 
     if (progress < 1) {
       requestAnimationFrame(step);
     } else {
       if (audio._gainNode) {
         audio._gainNode.gain.value = targetVol;
+        audio.volume = 1;
+      } else {
+        audio.volume = targetVol;
       }
-      audio.volume = targetVol;
       if (targetVol === 0) {
         audio.pause();
       }
@@ -222,17 +232,22 @@ const updateAudioForScene = (sceneIndex) => {
 
 let hasUserInteracted = false;
 
-const initAudioOnInteraction = () => {
-  if (hasUserInteracted) {
+const initAudioOnInteraction = (event) => {
+  if (audioToggleBtn && event?.target && audioToggleBtn.contains(event.target)) {
     return;
   }
   hasUserInteracted = true;
   initShoreAudioNodes();
-  currentAudioGroup = null;
-  updateAudioForScene(currentIndex);
+  if (!isMuted) {
+    const contextRunning = !audioCtx || audioCtx.state === 'running';
+    if (!contextRunning || allAudios.every((a) => a.paused)) {
+      currentAudioGroup = null;
+      updateAudioForScene(currentIndex);
+    }
+  }
 };
 
-['click', 'keydown', 'wheel', 'touchstart', 'pointerdown'].forEach((event) => {
+['click', 'keydown', 'touchstart', 'pointerdown'].forEach((event) => {
   window.addEventListener(event, initAudioOnInteraction, { passive: true });
 });
 
