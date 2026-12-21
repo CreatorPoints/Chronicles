@@ -545,17 +545,6 @@ body.is-authenticated.is-intro-active .dash-float-nav {
   border-top: 1px solid rgba(255, 235, 59, 0.18);
 }
 
-.sim-ship-hours {
-  width: 130px;
-  background: rgba(0, 0, 0, 0.55);
-  border: 1.5px solid rgba(255, 235, 59, 0.35);
-  border-radius: 10px;
-  padding: 7px 10px;
-  color: #ffffff;
-  font-family: 'Sniglet', cursive, sans-serif;
-  font-size: 13.5px;
-}
-
 .sim-ship-btn {
   font-size: 13px;
   padding: 7px 14px;
