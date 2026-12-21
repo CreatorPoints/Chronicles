@@ -91,14 +91,6 @@ const showOrganiserDashboard = (data) => {
     }
   });
 
-  if (replayIntroBtn) {
-    replayIntroBtn.addEventListener('click', () => {
-      if (typeof window.startStorytellerIntro === 'function') {
-        window.startStorytellerIntro(introConfig(true));
-      }
-    });
-  }
-
   if (typeof window.startStorytellerIntro === 'function') {
     window.startStorytellerIntro(introConfig(false));
   }
@@ -124,8 +116,13 @@ const verifySession = async () => {
       window.location.replace('/dashboard');
       return;
     }
-    if (organiser && (normalizedPath === '/dashboard' || normalizedPath === '/dashboard.html')) {
-      showOrganiserDashboard(data);
+    if (organiser) {
+      document.body.classList.add('is-organiser');
+      if (normalizedPath === '/dashboard' || normalizedPath === '/dashboard.html') {
+        showOrganiserDashboard(data);
+        return;
+      }
+      document.body.classList.add('is-authenticated');
       return;
     }
     document.body.classList.add('is-authenticated');
@@ -134,6 +131,15 @@ const verifySession = async () => {
     window.location.replace('/auth/login');
   }
 };
+
+if (replayIntroBtn) {
+  replayIntroBtn.addEventListener('click', () => {
+    try {
+      localStorage.removeItem('chronicles_intro_seen');
+    } catch {}
+    window.location.assign('/dashboard');
+  });
+}
 
 if (logoutBtn) {
   logoutBtn.addEventListener('click', async () => {
