@@ -189,40 +189,28 @@
       }
 
       if (!sub || sub.status === 'rejected') {
-        const shipForm = document.createElement('form');
+        const hasTracked = Array.isArray(proj.tracked_projects) && proj.tracked_projects.length > 0;
+        const shipForm = document.createElement('div');
         shipForm.className = 'sim-ship-form';
 
-        const hoursInput = document.createElement('input');
-        hoursInput.type = 'number';
-        hoursInput.min = '0';
-        hoursInput.max = '1000';
-        hoursInput.step = '0.25';
-        hoursInput.placeholder = 'Hours (e.g. 4.5)';
-        hoursInput.className = 'sim-ship-hours';
-        hoursInput.setAttribute('aria-label', 'Hours to ship');
-        hoursInput.value = sub && sub.hours ? String(sub.hours) : '';
-
         const shipBtn = document.createElement('button');
-        shipBtn.type = 'submit';
+        shipBtn.type = 'button';
         shipBtn.className = 'sim-submit-btn sim-ship-btn';
         shipBtn.textContent = sub && sub.status === 'rejected' ? 'Re-ship Project' : 'Ship Project';
+        shipBtn.disabled = !hasTracked;
 
         const shipMsg = document.createElement('p');
-        shipMsg.className = 'sim-status hidden';
+        shipMsg.className = hasTracked ? 'sim-status hidden' : 'sim-status is-error';
         shipMsg.setAttribute('role', 'status');
+        if (!hasTracked) {
+          shipMsg.textContent = 'Connect a Hackatime or Kairos project to ship.';
+        }
 
-        shipForm.appendChild(hoursInput);
         shipForm.appendChild(shipBtn);
         shipForm.appendChild(shipMsg);
 
-        shipForm.addEventListener('submit', async (event) => {
-          event.preventDefault();
-          const rawVal = hoursInput.value.trim();
-          const hours = rawVal === '' ? 0 : Number(rawVal);
-          if (!Number.isFinite(hours) || hours < 0 || hours > 1000) {
-            setStatus(shipMsg, 'Enter hours between 0 and 1000.', true);
-            return;
-          }
+        shipBtn.addEventListener('click', async () => {
+          if (!hasTracked) return;
           shipBtn.disabled = true;
           shipMsg.classList.add('hidden');
           try {
@@ -230,7 +218,7 @@
               method: 'POST',
               credentials: 'same-origin',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ hours })
+              body: JSON.stringify({})
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok) {
