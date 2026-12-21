@@ -275,9 +275,6 @@
 
     boxEl.addEventListener('click', handleSkip);
     boxEl.addEventListener('keydown', (event) => {
-      if (event.target && event.target.closest('.dialogue-option-btn')) {
-        return;
-      }
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
         handleSkip();
