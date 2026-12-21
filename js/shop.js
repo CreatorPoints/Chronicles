@@ -318,14 +318,10 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-const LAUNCH_UTC_MS = Date.UTC(2027, 2, 23, 18, 30, 0);
+const ORGANISER_SLACK_ID = 'U0BQFSHAV9T';
 
 async function verifySessionAndLoad() {
   try {
-    if (Date.now() < LAUNCH_UTC_MS) {
-      window.location.replace('/dashboard');
-      return;
-    }
     const res = await fetch('/auth/me', { credentials: 'same-origin' });
     if (!res.ok) {
       window.location.replace('/auth/login');
@@ -334,6 +330,12 @@ async function verifySessionAndLoad() {
     const data = await res.json();
     if (!data.authenticated) {
       window.location.replace('/auth/login');
+      return;
+    }
+    const slackId = typeof data.user?.slack_id === 'string' ? data.user.slack_id.trim().toUpperCase() : '';
+    const isOrganiser = data.role === 'admin' && slackId === ORGANISER_SLACK_ID;
+    if (!isOrganiser) {
+      window.location.replace('/dashboard');
       return;
     }
     document.body.classList.add('is-authenticated');

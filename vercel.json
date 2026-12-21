@@ -158,16 +158,6 @@
       "source": "/projects.html",
       "destination": "/dashboard",
       "permanent": false
-    },
-    {
-      "source": "/shop",
-      "destination": "/dashboard",
-      "permanent": false
-    },
-    {
-      "source": "/shop.html",
-      "destination": "/dashboard",
-      "permanent": false
     }
   ],
   "rewrites": [
