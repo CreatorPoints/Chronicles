@@ -1,3 +1,21 @@
+const redirectIfAuthenticated = async () => {
+  try {
+    const res = await fetch('/auth/me', {
+      credentials: 'same-origin',
+      cache: 'no-store'
+    });
+    if (!res.ok) {
+      return;
+    }
+    const data = await res.json();
+    if (data && data.authenticated) {
+      window.location.replace('/dashboard');
+    }
+  } catch {}
+};
+
+redirectIfAuthenticated();
+
 const sections = document.querySelectorAll('section');
 let currentIndex = 0;
 let isAnimating = false;
