@@ -4,8 +4,7 @@
   padding: 0;
 }
 
-html,
-body {
+html {
   width: 100%;
   min-height: 100vh;
   min-height: 100dvh;
@@ -13,44 +12,63 @@ body {
   padding: 0;
   overflow-x: hidden;
   background-color: #020305;
-  background-image:
-    radial-gradient(circle at 20% 25%, rgba(255, 235, 59, 0.08), transparent 45%),
-    radial-gradient(circle at 80% 75%, rgba(16, 30, 54, 0.72), transparent 55%),
-    linear-gradient(135deg, #000000 0%, #090b12 48%, #020306 100%);
-  background-size: 200% 200%;
-  background-attachment: fixed;
-  animation: curiosityShift 16s ease-in-out infinite alternate;
   color: #fff;
   font-family: 'Sniglet', cursive, sans-serif;
 }
 
-body.is-organiser {
+body {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  background: transparent;
+  color: #fff;
+  font-family: 'Sniglet', cursive, sans-serif;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 20% 25%, rgba(255, 235, 59, 0.08), transparent 45%),
+    radial-gradient(circle at 80% 75%, rgba(16, 30, 54, 0.72), transparent 55%),
+    linear-gradient(135deg, #000000 0%, #090b12 48%, #020306 100%);
+  transform: translate3d(-4%, -4%, 0);
+  animation: curiosityShift 16s ease-in-out infinite alternate;
+}
+
+body.is-organiser::before {
+  inset: 0;
   animation: none;
+  transform: none;
   background-color: #0b192c;
-  background-image: url('/assets/bg.png');
+  background-image: url('/assets/bg.webp');
   background-repeat: no-repeat;
   background-position: left bottom;
   background-size: cover;
-  background-attachment: fixed;
 }
 
 @keyframes curiosityShift {
   0% {
-    background-position: 0% 20%;
+    transform: translate3d(-4%, -4%, 0);
   }
   50% {
-    background-position: 100% 75%;
+    transform: translate3d(4%, 2%, 0);
   }
   100% {
-    background-position: 15% 100%;
+    transform: translate3d(-2%, 5%, 0);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html,
-  body {
+  body::before {
     animation: none;
-    background-position: 50% 50%;
+    transform: none;
   }
 }
 
@@ -92,13 +110,11 @@ body.is-authenticated .desk-main {
 }
 
 .dash-launch-card {
-  background: rgba(8, 10, 16, 0.78);
+  background: rgba(8, 10, 16, 0.9);
   border: 1.5px solid rgba(255, 235, 59, 0.32);
   border-radius: 24px;
   padding: 32px 28px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -169,13 +185,11 @@ body.is-authenticated .desk-main {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  background: linear-gradient(125deg, rgba(11, 25, 44, 0.88) 0%, rgba(19, 14, 28, 0.86) 100%);
+  background: linear-gradient(125deg, rgba(11, 25, 44, 0.94) 0%, rgba(19, 14, 28, 0.92) 100%);
   border: 2px solid rgba(255, 235, 59, 0.34);
   border-radius: 24px;
   padding: 22px 26px;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
 }
 
 .desk-identity h1 {
@@ -270,8 +284,10 @@ body.is-authenticated.is-organiser .dialogue-box {
 }
 
 @media (max-width: 860px), (max-height: 500px), (hover: none) and (pointer: coarse) {
+  body.is-organiser::before {
+    display: none;
+  }
   body.is-organiser {
-    background-image: none;
     background-color: #000000;
   }
   .dash-main {

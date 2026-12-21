@@ -41,7 +41,7 @@ function startCountdownLoop() {
     return;
   }
   renderCountdown();
-  setInterval(renderCountdown, 250);
+  setInterval(renderCountdown, 1000);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       renderCountdown();

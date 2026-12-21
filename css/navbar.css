@@ -225,11 +225,9 @@
   gap: 6px;
   padding: 6px;
   border-radius: 9999px;
-  background: rgba(11, 25, 44, 0.88);
+  background: rgba(11, 25, 44, 0.94);
   border: 1.5px solid rgba(255, 235, 59, 0.35);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   max-width: calc(100vw - 24px);
   overflow-x: auto;
   scrollbar-width: none;

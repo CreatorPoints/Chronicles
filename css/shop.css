@@ -4,8 +4,7 @@
   padding: 0;
 }
 
-html,
-body {
+html {
   width: 100%;
   min-height: 100vh;
   min-height: 100dvh;
@@ -13,13 +12,33 @@ body {
   padding: 0;
   overflow-x: hidden;
   background-color: #0b192c;
-  background-image: url('../assets/bg.png');
+  color: #fff;
+  font-family: 'Sniglet', cursive, sans-serif;
+}
+
+body {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  background: transparent;
+  color: #fff;
+  font-family: 'Sniglet', cursive, sans-serif;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #0b192c;
+  background-image: url('../assets/bg.webp');
   background-repeat: no-repeat;
   background-position: left bottom;
   background-size: cover;
-  background-attachment: fixed;
-  color: #fff;
-  font-family: 'Sniglet', cursive, sans-serif;
 }
 
 .hidden {
@@ -55,13 +74,11 @@ body.is-authenticated .shop-main {
 }
 
 .shop-hero {
-  background: rgba(0, 0, 0, 0.56);
+  background: rgba(0, 0, 0, 0.74);
   border: 1.5px solid rgba(255, 235, 59, 0.28);
   border-radius: 20px;
   padding: 24px 28px;
   box-shadow: var(--hc-shadow-card, 0 8px 32px rgba(0, 0, 0, 0.45));
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -156,7 +173,7 @@ body.is-authenticated .shop-main {
 }
 
 .chronicles-shop-card {
-  background: rgba(11, 25, 44, 0.84);
+  background: rgba(11, 25, 44, 0.92);
   border: 1.5px solid rgba(255, 235, 59, 0.28);
   border-radius: 20px;
   padding: 18px;
@@ -164,8 +181,6 @@ body.is-authenticated .shop-main {
   flex-direction: column;
   gap: 12px;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(255, 235, 59, 0.04);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -413,9 +428,11 @@ body.is-authenticated .shop-main {
 }
 
 @media (max-width: 860px), (max-height: 500px), (hover: none) and (pointer: coarse) {
+  body::before {
+    display: none;
+  }
   html,
   body {
-    background-image: none;
     background-color: #000;
   }
   .shop-main {
