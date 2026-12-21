@@ -64,7 +64,8 @@
         {
           text: ' Thats why i got storytelling as a profession lol',
           pauseBeforeMs: 750,
-          murmur: true
+          murmur: true,
+          normalSpeed: true
         }
       ],
       autoNext: 'ask_name',
@@ -360,7 +361,7 @@
       charIndex += 1;
 
       if (charIndex < seg.text.length) {
-        typingTimer = setTimeout(step, getCharDelay(ch, Boolean(seg.murmur)));
+        typingTimer = setTimeout(step, getCharDelay(ch, Boolean(seg.murmur && !seg.normalSpeed)));
       } else {
         segIndex += 1;
         charIndex = 0;
