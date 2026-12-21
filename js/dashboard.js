@@ -112,7 +112,8 @@ const verifySession = async () => {
     }
     const organiser = isOrganiserSession(data);
     const normalizedPath = window.location.pathname.replace(/\/+$/, '');
-    if (!organiser && Date.now() < LAUNCH_UTC_MS && normalizedPath !== '/dashboard' && normalizedPath !== '/dashboard.html') {
+    const isSimulationsPage = normalizedPath === '/simulations' || normalizedPath === '/simulations.html';
+    if (!organiser && (isSimulationsPage || (Date.now() < LAUNCH_UTC_MS && normalizedPath !== '/dashboard' && normalizedPath !== '/dashboard.html'))) {
       window.location.replace('/dashboard');
       return;
     }

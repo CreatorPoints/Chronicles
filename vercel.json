@@ -126,6 +126,19 @@
       ]
     },
     {
+      "source": "/simulations",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-cache, no-store, must-revalidate"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
       "source": "/assets/(.*)",
       "headers": [
         {
@@ -177,6 +190,10 @@
     {
       "source": "/settings",
       "destination": "/settings.html"
+    },
+    {
+      "source": "/simulations",
+      "destination": "/simulations.html"
     },
     {
       "source": "/(.*)",
