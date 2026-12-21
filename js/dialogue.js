@@ -1,20 +1,50 @@
 (() => {
   const INTRO_STORAGE_KEY = 'chronicles_intro_seen';
   const CHAR_DELAY_MS = 34;
+  const MURMUR_CHAR_DELAY_MS = 62;
   const COMMA_DELAY_MS = 140;
   const SENTENCE_DELAY_MS = 240;
 
-  const INTRO_SCRIPT = [
-    {
+  const DIALOGUE_NODES = {
+    intro: {
       speaker: 'Village Storyteller',
-      text: 'Welcome! I am the Village Storyteller, and welcome to our small little village!'
+      segments: [
+        {
+          text: 'Welcome! I am the Village Storyteller, and welcome to our small little village!'
+        }
+      ],
+      options: [
+        { label: 'Why are you here?', next: 'flood' }
+      ]
+    },
+    flood: {
+      speaker: 'Village Storyteller',
+      segments: [
+        {
+          text: 'Long ago, a great flood has hit our village, and I was the only one affected.'
+        },
+        {
+          text: ' I wonder how...',
+          pauseBeforeMs: 750,
+          murmur: true
+        }
+      ],
+      markSeenOnFinish: true,
+      options: [
+        { label: 'Replay', next: 'intro' }
+      ]
     }
-  ];
+  };
 
   let audioCtx = null;
   let typingTimer = null;
   let isTyping = false;
-  let currentLineIndex = 0;
+  let currentNodeId = 'intro';
+  let initialized = false;
+  let boxEl = null;
+  let speakerEl = null;
+  let textEl = null;
+  let optionsEl = null;
 
   const ensureAudioContext = () => {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -34,7 +64,7 @@
     return audioCtx;
   };
 
-  const playVoiceBlip = () => {
+  const playVoiceBlip = (murmur = false) => {
     const ctx = ensureAudioContext();
     if (!ctx || ctx.state !== 'running') {
       return;
@@ -43,9 +73,12 @@
       const now = ctx.currentTime;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(195 + Math.random() * 45, now);
-      gain.gain.setValueAtTime(0.04, now);
+      osc.type = murmur ? 'sine' : 'triangle';
+      const baseFreq = murmur ? 132 : 195;
+      const variance = murmur ? 24 : 45;
+      const peakGain = murmur ? 0.014 : 0.04;
+      osc.frequency.setValueAtTime(baseFreq + Math.random() * variance, now);
+      gain.gain.setValueAtTime(peakGain, now);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.048);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -68,7 +101,13 @@
     }
   };
 
-  const getCharDelay = (ch) => {
+  const getCharDelay = (ch, murmur) => {
+    if (murmur) {
+      if (ch === '.') {
+        return 200;
+      }
+      return MURMUR_CHAR_DELAY_MS;
+    }
     if (ch === '.' || ch === '!' || ch === '?') {
       return SENTENCE_DELAY_MS;
     }
@@ -78,81 +117,155 @@
     return CHAR_DELAY_MS;
   };
 
-  const startStorytellerIntro = () => {
-    const box = document.getElementById('storyDialogue');
-    const speakerEl = document.getElementById('dialogueSpeaker');
-    const textEl = document.getElementById('dialogueText');
-    if (!box || !speakerEl || !textEl || !INTRO_SCRIPT.length) {
+  const clearTimer = () => {
+    if (typingTimer) {
+      clearTimeout(typingTimer);
+      typingTimer = null;
+    }
+  };
+
+  const renderOptions = (options = []) => {
+    if (!optionsEl) {
       return;
     }
-    if (hasSeenIntro()) {
+    optionsEl.replaceChildren();
+    if (!options.length) {
+      optionsEl.classList.add('hidden');
       return;
     }
+    options.forEach((opt) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'dialogue-option-btn';
+      btn.textContent = opt.label;
+      btn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        ensureAudioContext();
+        playNode(opt.next);
+      });
+      optionsEl.appendChild(btn);
+    });
+    optionsEl.classList.remove('hidden');
+  };
+
+  const finishCurrentNode = () => {
+    const node = DIALOGUE_NODES[currentNodeId];
+    if (!node || !textEl || !boxEl) {
+      return;
+    }
+    clearTimer();
+    isTyping = false;
+    textEl.replaceChildren();
+    node.segments.forEach((seg) => {
+      const span = document.createElement('span');
+      if (seg.murmur) {
+        span.className = 'dialogue-murmur';
+      }
+      span.textContent = seg.text;
+      textEl.appendChild(span);
+    });
+    boxEl.classList.add('is-done');
+    renderOptions(node.options);
+    if (node.markSeenOnFinish) {
+      markIntroSeen();
+    }
+  };
+
+  const playNode = (nodeId) => {
+    const node = DIALOGUE_NODES[nodeId];
+    if (!node || !boxEl || !speakerEl || !textEl || !optionsEl) {
+      return;
+    }
+    clearTimer();
+    currentNodeId = nodeId;
+    speakerEl.textContent = node.speaker;
+    textEl.replaceChildren();
+    optionsEl.replaceChildren();
+    optionsEl.classList.add('hidden');
+    boxEl.classList.remove('hidden', 'is-done');
+    boxEl.removeAttribute('aria-hidden');
 
     const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    currentLineIndex = 0;
+    if (prefersReducedMotion) {
+      finishCurrentNode();
+      return;
+    }
 
-    const finishCurrentLine = () => {
-      if (typingTimer) {
-        clearTimeout(typingTimer);
-        typingTimer = null;
+    isTyping = true;
+    let segIndex = 0;
+    let charIndex = 0;
+    let currentSpan = null;
+
+    const createSegmentSpan = (seg) => {
+      const span = document.createElement('span');
+      if (seg.murmur) {
+        span.className = 'dialogue-murmur';
       }
-      const line = INTRO_SCRIPT[currentLineIndex];
-      textEl.textContent = line.text;
-      isTyping = false;
-      box.classList.add('is-done');
-      if (currentLineIndex >= INTRO_SCRIPT.length - 1) {
-        markIntroSeen();
-      }
+      textEl.appendChild(span);
+      return span;
     };
 
-    const typeLine = (index) => {
-      const line = INTRO_SCRIPT[index];
-      if (!line) {
+    const step = () => {
+      if (!isTyping) {
         return;
       }
-      speakerEl.textContent = line.speaker;
-      textEl.textContent = '';
-      box.classList.remove('hidden', 'is-done');
-      box.removeAttribute('aria-hidden');
-
-      if (prefersReducedMotion) {
-        finishCurrentLine();
+      const seg = node.segments[segIndex];
+      if (!seg) {
+        typingTimer = null;
+        isTyping = false;
+        boxEl.classList.add('is-done');
+        renderOptions(node.options);
+        if (node.markSeenOnFinish) {
+          markIntroSeen();
+        }
         return;
       }
 
-      isTyping = true;
-      let charIndex = 0;
-
-      const step = () => {
-        if (!isTyping) {
+      if (charIndex === 0 && !currentSpan) {
+        if (seg.pauseBeforeMs) {
+          currentSpan = createSegmentSpan(seg);
+          typingTimer = setTimeout(step, seg.pauseBeforeMs);
           return;
         }
-        const ch = line.text.charAt(charIndex);
-        textEl.textContent += ch;
-        if (/[a-zA-Z0-9]/.test(ch)) {
-          playVoiceBlip();
-        }
-        charIndex += 1;
-        if (charIndex < line.text.length) {
-          typingTimer = setTimeout(step, getCharDelay(ch));
-        } else {
-          typingTimer = null;
-          isTyping = false;
-          box.classList.add('is-done');
-          if (currentLineIndex >= INTRO_SCRIPT.length - 1) {
-            markIntroSeen();
-          }
-        }
-      };
+        currentSpan = createSegmentSpan(seg);
+      }
 
-      step();
+      const ch = seg.text.charAt(charIndex);
+      currentSpan.textContent += ch;
+      if (/[a-zA-Z0-9]/.test(ch)) {
+        playVoiceBlip(Boolean(seg.murmur));
+      }
+      charIndex += 1;
+
+      if (charIndex < seg.text.length) {
+        typingTimer = setTimeout(step, getCharDelay(ch, Boolean(seg.murmur)));
+      } else {
+        segIndex += 1;
+        charIndex = 0;
+        currentSpan = null;
+        typingTimer = setTimeout(step, 0);
+      }
     };
+
+    step();
+  };
+
+  const ensureInit = () => {
+    if (initialized) {
+      return Boolean(boxEl && speakerEl && textEl && optionsEl);
+    }
+    boxEl = document.getElementById('storyDialogue');
+    speakerEl = document.getElementById('dialogueSpeaker');
+    textEl = document.getElementById('dialogueText');
+    optionsEl = document.getElementById('dialogueOptions');
+    if (!boxEl || !speakerEl || !textEl || !optionsEl) {
+      return false;
+    }
 
     const handleSkip = () => {
       ensureAudioContext();
       if (isTyping) {
-        finishCurrentLine();
+        finishCurrentNode();
       }
     };
 
@@ -160,8 +273,11 @@
       ensureAudioContext();
     };
 
-    box.addEventListener('click', handleSkip);
-    box.addEventListener('keydown', (event) => {
+    boxEl.addEventListener('click', handleSkip);
+    boxEl.addEventListener('keydown', (event) => {
+      if (event.target && event.target.closest('.dialogue-option-btn')) {
+        return;
+      }
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
         handleSkip();
@@ -171,7 +287,18 @@
       window.addEventListener(evt, unlockAudio, { once: true, passive: true });
     });
 
-    typeLine(currentLineIndex);
+    initialized = true;
+    return true;
+  };
+
+  const startStorytellerIntro = (options = {}) => {
+    if (!ensureInit()) {
+      return;
+    }
+    if (!options.force && hasSeenIntro()) {
+      return;
+    }
+    playNode('intro');
   };
 
   window.startStorytellerIntro = startStorytellerIntro;
