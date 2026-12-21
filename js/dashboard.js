@@ -7,6 +7,7 @@ const countdownHours = document.getElementById('countdownHours');
 const countdownMinutes = document.getElementById('countdownMinutes');
 const countdownSeconds = document.getElementById('countdownSeconds');
 const dashGreeting = document.getElementById('dashGreeting');
+const replayIntroBtn = document.getElementById('replayIntroBtn');
 
 const LAUNCH_UTC_MS = Date.UTC(2027, 2, 23, 18, 30, 0);
 const ORGANISER_SLACK_ID = 'U0BQFSHAV9T';
@@ -75,6 +76,14 @@ const showOrganiserDashboard = (data) => {
   }
 
   document.body.classList.add('is-authenticated');
+
+  if (replayIntroBtn) {
+    replayIntroBtn.addEventListener('click', () => {
+      if (typeof window.startStorytellerIntro === 'function') {
+        window.startStorytellerIntro({ force: true });
+      }
+    });
+  }
 
   if (typeof window.startStorytellerIntro === 'function') {
     window.startStorytellerIntro();
