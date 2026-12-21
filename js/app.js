@@ -14,10 +14,10 @@ const audioGulls = new Audio('assets/audio/gulls.mp3');
 const audioForest = new Audio('assets/audio/forest.mp3');
 const audioFifth = new Audio('assets/audio/5thmovement.mp3');
 
-audioShore.preload = 'auto';
-audioGulls.preload = 'auto';
-audioForest.preload = 'auto';
-audioFifth.preload = 'auto';
+audioShore.preload = 'metadata';
+audioGulls.preload = 'metadata';
+audioForest.preload = 'none';
+audioFifth.preload = 'none';
 
 audioShore.loop = true;
 audioGulls.loop = true;

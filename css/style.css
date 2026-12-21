@@ -30,7 +30,7 @@ body {
   display: flex;
   flex-direction: row;
   background-color: #000;
-  background-image: url('../assets/bg.png');
+  background-image: url('../assets/bg.webp');
   background-repeat: no-repeat;
   background-position: left bottom;
   background-size: auto 100%;
@@ -75,7 +75,6 @@ section {
   scrollbar-color: rgba(255, 235, 59, 0.5) transparent;
   opacity: 0;
   transform: translateY(24px);
-  will-change: opacity, transform;
   transition: opacity 0.8s var(--hc-ease-out, cubic-bezier(0.37, 0, 0.63, 1)), transform 0.8s var(--hc-ease-out, cubic-bezier(0.37, 0, 0.63, 1));
 }
 
@@ -144,7 +143,7 @@ section.is-visible .floating-flank {
 }
 
 .floating-card {
-  background: rgba(11, 25, 44, 0.75);
+  background: rgba(11, 25, 44, 0.9);
   border: 1.5px solid rgba(255, 235, 59, 0.3);
   border-radius: 20px;
   padding: 12px 10px;
@@ -154,8 +153,6 @@ section.is-visible .floating-flank {
   justify-content: center;
   gap: 8px;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(255, 235, 59, 0.04);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   width: 140px;
   height: 128px;
   text-align: center;
@@ -292,7 +289,7 @@ section.is-visible .content-box {
 
 .hero-cta-btn {
   margin-top: 24px;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(0, 0, 0, 0.82);
   color: #fff;
   font-family: 'DynaPuff', cursive;
   font-size: 18px;
@@ -301,7 +298,6 @@ section.is-visible .content-box {
   border: 2px solid #ffeb3b;
   border-radius: 999px;
   cursor: pointer;
-  backdrop-filter: blur(10px);
   box-shadow: 0 5px 0 #b45309, 0 0 18px rgba(255, 235, 59, 0.35);
   transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
   display: inline-flex;
@@ -360,7 +356,6 @@ section.is-visible .hero-cta-btn:active {
   max-width: 680px;
   opacity: 0;
   transform: translateY(24px);
-  will-change: opacity, transform;
   transition: opacity 0.8s cubic-bezier(0.37, 0, 0.63, 1), transform 0.8s cubic-bezier(0.37, 0, 0.63, 1);
 }
 
@@ -396,11 +391,15 @@ section.is-visible .cta-header {
 .firefly {
   position: absolute;
   border-radius: 50%;
-  background: #ffeb3b;
-  box-shadow: 0 0 10px #ffeb3b, 0 0 20px #8bc34a;
+  background: radial-gradient(circle, #ffeb3b 0%, rgba(139, 195, 74, 0.45) 55%, transparent 100%);
   animation: glowDrift 7s infinite ease-in-out alternate;
+  animation-play-state: paused;
   pointer-events: none;
   z-index: 2;
+}
+
+.cta-slide.is-visible .firefly {
+  animation-play-state: running;
 }
 
 .f1 { width: 4px; height: 4px; left: 22%; top: 65%; animation-duration: 6s; }
