@@ -72,6 +72,11 @@
     <section class="dialogue-box hidden" id="storyDialogue" role="dialog" aria-hidden="true" aria-label="Village Storyteller dialogue" tabindex="0">
       <div class="dialogue-speaker" id="dialogueSpeaker"></div>
       <p class="dialogue-text" id="dialogueText" aria-live="polite"></p>
+      <form class="dialogue-name-form hidden" id="dialogueNameForm" novalidate>
+        <input type="text" class="dialogue-name-input" id="dialogueNameInput" maxlength="64" autocomplete="nickname" aria-label="Display name">
+        <button type="submit" class="dialogue-option-btn dialogue-name-submit" id="dialogueNameSubmit">Save</button>
+        <span class="dialogue-name-error hidden" id="dialogueNameError" role="alert"></span>
+      </form>
       <span class="dialogue-caret" aria-hidden="true">&#9662;</span>
     </section>
 

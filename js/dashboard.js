@@ -70,23 +70,37 @@ const showOrganiserDashboard = (data) => {
     dashFloatNav.removeAttribute('aria-hidden');
   }
 
-  const displayName = (data.user?.name || data.user?.nickname || 'Traveler').trim();
-  if (dashGreeting) {
-    dashGreeting.textContent = `Welcome ashore, ${displayName}`;
-  }
+  const hcaName = (data.user?.name || data.user?.nickname || 'Traveler').trim();
+  let currentDisplayName = (data.user?.display_name || '').trim();
+  const applyGreeting = (name) => {
+    if (dashGreeting) {
+      dashGreeting.textContent = `Welcome ashore, ${name || hcaName}`;
+    }
+  };
+  applyGreeting(currentDisplayName || hcaName);
 
   document.body.classList.add('is-authenticated');
+
+  const introConfig = (force) => ({
+    force,
+    hcaName,
+    displayName: currentDisplayName,
+    onNameSaved: (saved) => {
+      currentDisplayName = saved;
+      applyGreeting(saved);
+    }
+  });
 
   if (replayIntroBtn) {
     replayIntroBtn.addEventListener('click', () => {
       if (typeof window.startStorytellerIntro === 'function') {
-        window.startStorytellerIntro({ force: true });
+        window.startStorytellerIntro(introConfig(true));
       }
     });
   }
 
   if (typeof window.startStorytellerIntro === 'function') {
-    window.startStorytellerIntro();
+    window.startStorytellerIntro(introConfig(false));
   }
 };
 
