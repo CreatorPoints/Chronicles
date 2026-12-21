@@ -72,7 +72,8 @@
       }
       amountEl.value = '';
       messageEl.value = '';
-      setStatus(`Saved ${amount > 0 ? `+${amount}` : amount} Frames. New balance: ${data.framesBalance}.`);
+      const baseMsg = `Saved ${amount > 0 ? `+${amount}` : amount} Frames. New balance: ${data.framesBalance}.`;
+      setStatus(data.slackNotified ? `${baseMsg} Sent Slack DM.` : `${baseMsg} (Slack DM not sent: ${data.slackError || 'unavailable'})`);
     } catch (err) {
       setStatus(err.message || 'Could not adjust Frames.', true);
     } finally {
