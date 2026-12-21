@@ -155,16 +155,6 @@
       "source": "/shop.html",
       "destination": "/dashboard",
       "permanent": false
-    },
-    {
-      "source": "/settings",
-      "destination": "/dashboard",
-      "permanent": false
-    },
-    {
-      "source": "/settings.html",
-      "destination": "/dashboard",
-      "permanent": false
     }
   ],
   "rewrites": [
