@@ -225,32 +225,6 @@ body.is-authenticated.is-intro-active .dash-float-nav {
   border-color: #ffeb3b;
 }
 
-.sim-balance-pill {
-  background: rgba(0, 0, 0, 0.52);
-  border: 1.5px solid rgba(255, 235, 59, 0.45);
-  border-radius: 16px;
-  padding: 10px 18px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 132px;
-}
-
-.sim-balance-label {
-  font-family: 'Gaegu', cursive;
-  font-size: 16px;
-  font-weight: 700;
-  color: #cbd5e1;
-}
-
-.sim-balance-val {
-  font-family: 'DynaPuff', cursive;
-  font-size: 28px;
-  line-height: 1.05;
-  color: #ffeb3b;
-  font-variant-numeric: tabular-nums;
-}
-
 .sim-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -331,15 +305,6 @@ body.is-authenticated.is-intro-active .dash-float-nav {
 .sim-submit-btn:hover {
   background: #fde047;
   transform: translateY(-1px);
-}
-
-.sim-submit-btn.is-deduct {
-  background: #ec3750;
-  color: #ffffff;
-}
-
-.sim-submit-btn.is-deduct:hover {
-  background: #ff4761;
 }
 
 .sim-submit-btn:disabled {
