@@ -29,8 +29,20 @@
           murmur: true
         }
       ],
+      options: [
+        { label: "Alas! So why don't you just... walk back into the village?", next: 'forest' }
+      ]
+    },
+    forest: {
+      speaker: 'Village Storyteller',
+      segments: [
+        {
+          text: "I would have, but the thing is I don't know which path leads to the village, and amongst the village and us lies a great forest with full of dangers and adventure, which I alone can never cross!"
+        }
+      ],
       markSeenOnFinish: true,
       options: [
+        { label: 'Continue', action: 'end' },
         { label: 'Replay', next: 'intro' }
       ]
     }
@@ -124,6 +136,23 @@
     }
   };
 
+  const endIntro = () => {
+    clearTimer();
+    isTyping = false;
+    markIntroSeen();
+    document.body.classList.remove('is-intro-active');
+    if (optionsEl) {
+      optionsEl.replaceChildren();
+      optionsEl.classList.add('hidden');
+      optionsEl.setAttribute('aria-hidden', 'true');
+    }
+    if (boxEl) {
+      boxEl.classList.add('hidden');
+      boxEl.classList.remove('is-done');
+      boxEl.setAttribute('aria-hidden', 'true');
+    }
+  };
+
   const renderOptions = (options = []) => {
     if (!optionsEl) {
       return;
@@ -131,6 +160,7 @@
     optionsEl.replaceChildren();
     if (!options.length) {
       optionsEl.classList.add('hidden');
+      optionsEl.setAttribute('aria-hidden', 'true');
       return;
     }
     options.forEach((opt) => {
@@ -141,11 +171,16 @@
       btn.addEventListener('click', (event) => {
         event.stopPropagation();
         ensureAudioContext();
-        playNode(opt.next);
+        if (opt.action === 'end') {
+          endIntro();
+        } else if (opt.next) {
+          playNode(opt.next);
+        }
       });
       optionsEl.appendChild(btn);
     });
     optionsEl.classList.remove('hidden');
+    optionsEl.removeAttribute('aria-hidden');
   };
 
   const finishCurrentNode = () => {
@@ -178,10 +213,12 @@
     }
     clearTimer();
     currentNodeId = nodeId;
+    document.body.classList.add('is-intro-active');
     speakerEl.textContent = node.speaker;
     textEl.replaceChildren();
     optionsEl.replaceChildren();
     optionsEl.classList.add('hidden');
+    optionsEl.setAttribute('aria-hidden', 'true');
     boxEl.classList.remove('hidden', 'is-done');
     boxEl.removeAttribute('aria-hidden');
 
