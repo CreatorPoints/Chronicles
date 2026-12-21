@@ -95,6 +95,13 @@ body.is-authenticated .desk-main {
   visibility: visible;
 }
 
+body.is-authenticated.is-intro-active .desk-main,
+body.is-authenticated.is-intro-active .dash-float-nav {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .dash-main {
   width: 100%;
   min-height: 100vh;
