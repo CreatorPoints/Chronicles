@@ -399,6 +399,34 @@
     }
   });
 
+  let projectStream = null;
+  let projectRefreshTimer = null;
+
+  const scheduleProjectReload = () => {
+    if (projectRefreshTimer) {
+      clearTimeout(projectRefreshTimer);
+    }
+    projectRefreshTimer = setTimeout(() => {
+      projectRefreshTimer = null;
+      loadProjects();
+    }, 150);
+  };
+
+  const connectProjectStream = () => {
+    if (projectStream || typeof window.EventSource !== 'function') {
+      return;
+    }
+    projectStream = new EventSource('/auth/shop/stream', { withCredentials: true });
+    projectStream.addEventListener('shop_sync', (event) => {
+      try {
+        const payload = JSON.parse(event.data || '{}');
+        if (payload.type === 'account') {
+          scheduleProjectReload();
+        }
+      } catch {}
+    });
+  };
+
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       loadProjects();
@@ -407,4 +435,5 @@
 
   loadTrackers();
   loadProjects();
+  connectProjectStream();
 })();
