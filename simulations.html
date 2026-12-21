@@ -40,53 +40,9 @@
         <div class="desk-identity">
           <h1>Simulations</h1>
         </div>
-        <div class="sim-balance-pill">
-          <span class="sim-balance-label">Your Frames</span>
-          <strong class="sim-balance-val" id="simFramesBalance">0</strong>
-        </div>
       </section>
 
       <section class="sim-grid" aria-label="Simulation tools">
-        <article class="sim-card">
-          <h2>Add custom amount of frames</h2>
-          <form class="sim-form" id="simFramesForm" novalidate>
-            <label class="sim-field">
-              <span>User (locked to you)</span>
-              <input type="text" id="simTargetUser" value="Loading..." readonly aria-readonly="true">
-            </label>
-            <label class="sim-field">
-              <span>Number of frames</span>
-              <input type="number" id="simFramesAmount" step="1" min="1" max="100000" placeholder="100" required>
-            </label>
-            <label class="sim-field">
-              <span>Message</span>
-              <textarea id="simFramesMessage" rows="3" maxlength="200" placeholder="Reason for this simulation..." required></textarea>
-            </label>
-            <button type="submit" class="sim-submit-btn" id="simFramesSubmit">Add Frames</button>
-            <p class="sim-status hidden" id="simFramesStatus" role="status"></p>
-          </form>
-        </article>
-
-        <article class="sim-card">
-          <h2>Deduct custom amount of frames</h2>
-          <form class="sim-form" id="simDeductForm" novalidate>
-            <label class="sim-field">
-              <span>User (locked to you)</span>
-              <input type="text" id="simDeductTargetUser" value="Loading..." readonly aria-readonly="true">
-            </label>
-            <label class="sim-field">
-              <span>Number of frames</span>
-              <input type="number" id="simDeductAmount" step="1" min="1" max="100000" placeholder="50" required>
-            </label>
-            <label class="sim-field">
-              <span>Message</span>
-              <textarea id="simDeductMessage" rows="3" maxlength="200" placeholder="Reason for deducting frames..." required></textarea>
-            </label>
-            <button type="submit" class="sim-submit-btn is-deduct" id="simDeductSubmit">Deduct Frames</button>
-            <p class="sim-status hidden" id="simDeductStatus" role="status"></p>
-          </form>
-        </article>
-
         <article class="sim-card sim-card-wide">
           <h2>Create new project</h2>
           <form class="sim-form" id="simProjectForm" novalidate>
@@ -148,7 +104,6 @@
     </nav>
 
     <script src="/js/dashboard.js" defer></script>
-    <script src="/js/simulations.js" defer></script>
     <script src="/js/sim-projects.js" defer></script>
     <script src="/js/telemetry.js" defer></script>
     <script defer src="/_vercel/insights/script.js"></script>
