@@ -67,23 +67,37 @@
           murmur: true
         }
       ],
-      markSeenOnFinish: true,
-      options: [
-        { label: 'Continue', action: 'end' },
-        { label: 'Replay', next: 'intro' }
-      ]
+      autoNext: 'ask_name',
+      autoNextDelayMs: 900
+    },
+    ask_name: {
+      speaker: 'Village Storyteller',
+      segments: [
+        {
+          text: 'So, what shall I call you?'
+        }
+      ],
+      showNameInput: true
     }
   };
 
   let audioCtx = null;
   let typingTimer = null;
+  let autoNextTimer = null;
   let isTyping = false;
   let currentNodeId = 'intro';
   let initialized = false;
+  let hcaName = 'Adventurer';
+  let savedDisplayName = '';
+  let onNameSavedCallback = null;
   let boxEl = null;
   let speakerEl = null;
   let textEl = null;
   let optionsEl = null;
+  let nameFormEl = null;
+  let nameInputEl = null;
+  let nameSubmitEl = null;
+  let nameErrorEl = null;
 
   const ensureAudioContext = () => {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -156,17 +170,49 @@
     return CHAR_DELAY_MS;
   };
 
-  const clearTimer = () => {
+  const clearTimers = () => {
     if (typingTimer) {
       clearTimeout(typingTimer);
       typingTimer = null;
     }
+    if (autoNextTimer) {
+      clearTimeout(autoNextTimer);
+      autoNextTimer = null;
+    }
+  };
+
+  const hideNameInput = () => {
+    if (nameFormEl) {
+      nameFormEl.classList.add('hidden');
+    }
+    if (nameErrorEl) {
+      nameErrorEl.textContent = '';
+      nameErrorEl.classList.add('hidden');
+    }
+  };
+
+  const showNameInput = () => {
+    if (!nameFormEl || !nameInputEl) {
+      return;
+    }
+    nameInputEl.placeholder = hcaName;
+    nameInputEl.value = savedDisplayName || '';
+    if (nameErrorEl) {
+      nameErrorEl.textContent = '';
+      nameErrorEl.classList.add('hidden');
+    }
+    if (nameSubmitEl) {
+      nameSubmitEl.disabled = false;
+    }
+    nameFormEl.classList.remove('hidden');
+    nameInputEl.focus();
   };
 
   const endIntro = () => {
-    clearTimer();
+    clearTimers();
     isTyping = false;
     markIntroSeen();
+    hideNameInput();
     document.body.classList.remove('is-intro-active');
     if (optionsEl) {
       optionsEl.replaceChildren();
@@ -210,12 +256,31 @@
     optionsEl.removeAttribute('aria-hidden');
   };
 
+  const completeNodePresentation = (node) => {
+    boxEl.classList.add('is-done');
+    if (node.showNameInput) {
+      showNameInput();
+      return;
+    }
+    if (node.autoNext) {
+      autoNextTimer = setTimeout(() => {
+        autoNextTimer = null;
+        playNode(node.autoNext);
+      }, node.autoNextDelayMs || 600);
+      return;
+    }
+    renderOptions(node.options);
+    if (node.markSeenOnFinish) {
+      markIntroSeen();
+    }
+  };
+
   const finishCurrentNode = () => {
     const node = DIALOGUE_NODES[currentNodeId];
     if (!node || !textEl || !boxEl) {
       return;
     }
-    clearTimer();
+    clearTimers();
     isTyping = false;
     textEl.replaceChildren();
     node.segments.forEach((seg) => {
@@ -226,11 +291,7 @@
       span.textContent = seg.text;
       textEl.appendChild(span);
     });
-    boxEl.classList.add('is-done');
-    renderOptions(node.options);
-    if (node.markSeenOnFinish) {
-      markIntroSeen();
-    }
+    completeNodePresentation(node);
   };
 
   const playNode = (nodeId) => {
@@ -238,9 +299,10 @@
     if (!node || !boxEl || !speakerEl || !textEl || !optionsEl) {
       return;
     }
-    clearTimer();
+    clearTimers();
     currentNodeId = nodeId;
     document.body.classList.add('is-intro-active');
+    hideNameInput();
     speakerEl.textContent = node.speaker;
     textEl.replaceChildren();
     optionsEl.replaceChildren();
@@ -277,11 +339,7 @@
       if (!seg) {
         typingTimer = null;
         isTyping = false;
-        boxEl.classList.add('is-done');
-        renderOptions(node.options);
-        if (node.markSeenOnFinish) {
-          markIntroSeen();
-        }
+        completeNodePresentation(node);
         return;
       }
 
@@ -314,6 +372,44 @@
     step();
   };
 
+  const handleNameSubmit = async (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!nameInputEl || !nameSubmitEl) {
+      return;
+    }
+    const chosen = nameInputEl.value.trim() || hcaName;
+    nameSubmitEl.disabled = true;
+    if (nameErrorEl) {
+      nameErrorEl.textContent = '';
+      nameErrorEl.classList.add('hidden');
+    }
+    try {
+      const res = await fetch('/auth/display-name', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ displayName: chosen })
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || 'Could not save display name');
+      }
+      const data = await res.json();
+      savedDisplayName = data.displayName || '';
+      if (typeof onNameSavedCallback === 'function') {
+        onNameSavedCallback(savedDisplayName || hcaName);
+      }
+      endIntro();
+    } catch (err) {
+      if (nameErrorEl) {
+        nameErrorEl.textContent = err.message || 'Could not save display name';
+        nameErrorEl.classList.remove('hidden');
+      }
+      nameSubmitEl.disabled = false;
+    }
+  };
+
   const ensureInit = () => {
     if (initialized) {
       return Boolean(boxEl && speakerEl && textEl && optionsEl);
@@ -322,14 +418,27 @@
     speakerEl = document.getElementById('dialogueSpeaker');
     textEl = document.getElementById('dialogueText');
     optionsEl = document.getElementById('dialogueOptions');
+    nameFormEl = document.getElementById('dialogueNameForm');
+    nameInputEl = document.getElementById('dialogueNameInput');
+    nameSubmitEl = document.getElementById('dialogueNameSubmit');
+    nameErrorEl = document.getElementById('dialogueNameError');
     if (!boxEl || !speakerEl || !textEl || !optionsEl) {
       return false;
     }
 
-    const handleSkip = () => {
+    const handleSkip = (event) => {
+      if (event && event.target && nameFormEl && nameFormEl.contains(event.target)) {
+        return;
+      }
       ensureAudioContext();
       if (isTyping) {
         finishCurrentNode();
+      } else if (autoNextTimer) {
+        const node = DIALOGUE_NODES[currentNodeId];
+        if (node && node.autoNext) {
+          clearTimers();
+          playNode(node.autoNext);
+        }
       }
     };
 
@@ -339,11 +448,17 @@
 
     boxEl.addEventListener('click', handleSkip);
     boxEl.addEventListener('keydown', (event) => {
+      if (nameFormEl && nameFormEl.contains(event.target)) {
+        return;
+      }
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
-        handleSkip();
+        handleSkip(event);
       }
     });
+    if (nameFormEl) {
+      nameFormEl.addEventListener('submit', handleNameSubmit);
+    }
     ['pointerdown', 'keydown'].forEach((evt) => {
       window.addEventListener(evt, unlockAudio, { once: true, passive: true });
     });
@@ -353,6 +468,15 @@
   };
 
   const startStorytellerIntro = (options = {}) => {
+    if (typeof options.hcaName === 'string' && options.hcaName.trim()) {
+      hcaName = options.hcaName.trim();
+    }
+    if (typeof options.displayName === 'string') {
+      savedDisplayName = options.displayName.trim();
+    }
+    if (typeof options.onNameSaved === 'function') {
+      onNameSavedCallback = options.onNameSaved;
+    }
     if (!ensureInit()) {
       return;
     }
