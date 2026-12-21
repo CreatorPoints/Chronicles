@@ -360,6 +360,158 @@ body.is-authenticated.is-intro-active .dash-float-nav {
   color: #fca5a5;
 }
 
+.sim-card-wide {
+  grid-column: 1 / -1;
+}
+
+.sim-field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sim-banner-preview {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 235, 59, 0.35);
+  margin-top: 4px;
+}
+
+.sim-tracker-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.38);
+  border: 1.5px solid rgba(255, 235, 59, 0.25);
+  border-radius: 10px;
+  min-height: 44px;
+}
+
+.sim-tracker-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  background: rgba(11, 25, 44, 0.9);
+  border: 1px solid rgba(255, 235, 59, 0.3);
+  border-radius: 9999px;
+  font-family: 'Sniglet', cursive, sans-serif;
+  font-size: 13px;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.sim-tracker-chip input {
+  width: auto;
+  accent-color: #ffeb3b;
+}
+
+.sim-tracker-source {
+  font-family: 'Gaegu', cursive;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 1px 7px;
+  border-radius: 9999px;
+  background: rgba(255, 235, 59, 0.16);
+  color: #ffeb3b;
+}
+
+.sim-tracker-source.is-kairos {
+  background: rgba(51, 214, 166, 0.18);
+  color: #6ee7b7;
+}
+
+.sim-tracker-source.is-hackatime {
+  background: rgba(96, 165, 250, 0.18);
+  color: #93c5fd;
+}
+
+.sim-tracker-empty {
+  font-family: 'Sniglet', cursive, sans-serif;
+  font-size: 13.5px;
+  color: #94a3b8;
+}
+
+.sim-projects-wrap {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 235, 59, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sim-projects-wrap h3 {
+  font-family: 'DynaPuff', cursive;
+  font-size: 18px;
+  color: #fde047;
+}
+
+.sim-projects-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.sim-saved-project {
+  background: rgba(0, 0, 0, 0.44);
+  border: 1.5px solid rgba(255, 235, 59, 0.25);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.sim-saved-banner {
+  width: 100%;
+  height: 130px;
+  object-fit: cover;
+  display: block;
+}
+
+.sim-saved-body {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sim-saved-title {
+  font-family: 'DynaPuff', cursive;
+  font-size: 16px;
+  color: #ffeb3b;
+}
+
+.sim-saved-desc {
+  font-size: 13.5px;
+  color: #cbd5e1;
+  white-space: pre-wrap;
+}
+
+.sim-saved-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sim-saved-links {
+  display: flex;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.sim-saved-links a {
+  font-family: 'Gaegu', cursive;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffeb3b;
+  text-decoration: underline;
+}
+
 .dialogue-box {
   position: fixed;
   bottom: 88px;
@@ -535,6 +687,9 @@ body.is-authenticated.is-organiser .dialogue-options {
 @media (max-width: 760px) {
   .dash-countdown-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sim-field-row {
+    grid-template-columns: 1fr;
   }
   .dialogue-options {
     right: 14px;
