@@ -86,6 +86,56 @@
             <p class="sim-status hidden" id="simDeductStatus" role="status"></p>
           </form>
         </article>
+
+        <article class="sim-card sim-card-wide">
+          <h2>Create new project</h2>
+          <form class="sim-form" id="simProjectForm" novalidate>
+            <label class="sim-field">
+              <span>Project name</span>
+              <input type="text" id="projName" maxlength="120" placeholder="My Chronicles Game" required>
+            </label>
+
+            <div class="sim-field">
+              <span>Banner image (uploads to cdn.hackclub.com)</span>
+              <input type="file" id="projBannerFile" accept="image/png,image/jpeg,image/webp,image/gif">
+              <p class="sim-status hidden" id="projBannerStatus" role="status"></p>
+              <img id="projBannerPreview" class="sim-banner-preview hidden" alt="Project banner preview">
+            </div>
+
+            <label class="sim-field">
+              <span>Description</span>
+              <textarea id="projDescription" rows="4" maxlength="2000" placeholder="Tell us about your story, mechanics, and animations..."></textarea>
+            </label>
+
+            <div class="sim-field">
+              <span>Connect Hackatime / Kairos projects (select multiple)</span>
+              <div class="sim-tracker-list" id="projTrackerList">
+                <span class="sim-tracker-empty">Loading tracker projects...</span>
+              </div>
+            </div>
+
+            <div class="sim-field-row">
+              <label class="sim-field">
+                <span>Repo link</span>
+                <input type="url" id="projRepoUrl" maxlength="500" placeholder="https://github.com/you/game">
+              </label>
+              <label class="sim-field">
+                <span>Demo link</span>
+                <input type="url" id="projDemoUrl" maxlength="500" placeholder="https://you.itch.io/game">
+              </label>
+            </div>
+
+            <button type="submit" class="sim-submit-btn" id="projSubmit">Create Project</button>
+            <p class="sim-status hidden" id="projStatus" role="status"></p>
+          </form>
+
+          <div class="sim-projects-wrap">
+            <h3>Saved projects</h3>
+            <div class="sim-projects-list" id="simProjectsList">
+              <p class="sim-tracker-empty">No projects yet.</p>
+            </div>
+          </div>
+        </article>
       </section>
     </main>
 
@@ -99,6 +149,7 @@
 
     <script src="/js/dashboard.js" defer></script>
     <script src="/js/simulations.js" defer></script>
+    <script src="/js/sim-projects.js" defer></script>
     <script src="/js/telemetry.js" defer></script>
     <script defer src="/_vercel/insights/script.js"></script>
     <script defer src="/_vercel/speed-insights/script.js"></script>
