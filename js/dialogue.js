@@ -40,6 +40,33 @@
           text: "I would have, but the thing is I don't know which path leads to the village, and amongst the village and us lies a great forest with full of dangers and adventure, which I alone can never cross!"
         }
       ],
+      options: [
+        { label: 'Then lets get through this TOGETHER!', next: 'together' }
+      ]
+    },
+    together: {
+      speaker: 'Village Storyteller',
+      segments: [
+        {
+          text: "Really? Thats awesome! Since there are some stuffs you don't know about this island, Ill help you out while we advance the path."
+        }
+      ],
+      options: [
+        { label: 'Cool! What do I get in return?', next: 'funding' }
+      ]
+    },
+    funding: {
+      speaker: 'Village Storyteller',
+      segments: [
+        {
+          text: 'Our adventure is foretold in the village. And yes, the village loves stories so much that they fund it.'
+        },
+        {
+          text: ' Thats why i got storytelling as a profession lol',
+          pauseBeforeMs: 750,
+          murmur: true
+        }
+      ],
       markSeenOnFinish: true,
       options: [
         { label: 'Continue', action: 'end' },
