@@ -75,6 +75,10 @@ const showOrganiserDashboard = (data) => {
   }
 
   document.body.classList.add('is-authenticated');
+
+  if (typeof window.startStorytellerIntro === 'function') {
+    window.startStorytellerIntro();
+  }
 };
 
 const verifySession = async () => {
