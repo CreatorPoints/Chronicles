@@ -234,6 +234,47 @@
         body.appendChild(shipForm);
       }
 
+      if (sub) {
+        const delForm = document.createElement('div');
+        delForm.className = 'sim-ship-form';
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'sim-delete-ship-btn';
+        delBtn.textContent = 'Delete Ship';
+
+        const delMsg = document.createElement('p');
+        delMsg.className = 'sim-status hidden';
+        delMsg.setAttribute('role', 'status');
+
+        delBtn.addEventListener('click', async () => {
+          const confirmed = window.confirm(`Delete ship #${sub.id} for "${proj.name}"? This removes the submission and any awarded Frames.`);
+          if (!confirmed) {
+            return;
+          }
+          delBtn.disabled = true;
+          delMsg.classList.add('hidden');
+          try {
+            const res = await fetch(`/auth/projects/${encodeURIComponent(proj.id)}/ship`, {
+              method: 'DELETE',
+              credentials: 'same-origin'
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              throw new Error(data.error || 'Could not delete ship.');
+            }
+            await loadProjects();
+          } catch (err) {
+            setStatus(delMsg, err.message || 'Could not delete ship.', true);
+            delBtn.disabled = false;
+          }
+        });
+
+        delForm.appendChild(delBtn);
+        delForm.appendChild(delMsg);
+        body.appendChild(delForm);
+      }
+
       card.appendChild(body);
       projectsListEl.appendChild(card);
     });
