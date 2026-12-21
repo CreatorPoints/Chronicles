@@ -550,6 +550,26 @@ body.is-authenticated.is-intro-active .dash-float-nav {
   padding: 7px 14px;
 }
 
+.sim-delete-ship-btn {
+  font-family: "Jua", sans-serif;
+  font-size: 13px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 107, 107, 0.55);
+  background: rgba(168, 32, 48, 0.85);
+  color: #fff3f3;
+  cursor: pointer;
+}
+
+.sim-delete-ship-btn:hover:not(:disabled) {
+  background: rgba(196, 40, 58, 0.95);
+}
+
+.sim-delete-ship-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .dialogue-box {
   position: fixed;
   bottom: 88px;
