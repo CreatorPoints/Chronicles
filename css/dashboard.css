@@ -477,6 +477,90 @@ body.is-authenticated.is-intro-active .dash-float-nav {
   text-decoration: underline;
 }
 
+.sim-saved-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sim-ship-badge {
+  font-family: 'Gaegu', cursive;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+}
+
+.sim-ship-badge.is-draft {
+  color: #cbd5e1;
+  border-color: rgba(203, 213, 225, 0.4);
+}
+
+.sim-ship-badge.is-pending,
+.sim-ship-badge.is-reviewer_approved {
+  color: #fde047;
+  border-color: rgba(255, 235, 59, 0.55);
+  background: rgba(255, 235, 59, 0.14);
+}
+
+.sim-ship-badge.is-approved {
+  color: #6ee7b7;
+  border-color: rgba(51, 214, 166, 0.6);
+  background: rgba(51, 214, 166, 0.16);
+}
+
+.sim-ship-badge.is-rejected {
+  color: #fca5a5;
+  border-color: rgba(236, 55, 80, 0.6);
+  background: rgba(236, 55, 80, 0.16);
+}
+
+.sim-ship-meta {
+  font-size: 13px;
+  color: #e2e8f0;
+}
+
+.sim-ship-note {
+  font-size: 13px;
+  color: #fde68a;
+  background: rgba(255, 235, 59, 0.08);
+  border-left: 2px solid #ffeb3b;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.sim-ship-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 235, 59, 0.18);
+}
+
+.sim-ship-hours {
+  width: 130px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1.5px solid rgba(255, 235, 59, 0.35);
+  border-radius: 10px;
+  padding: 7px 10px;
+  color: #ffffff;
+  font-family: 'Sniglet', cursive, sans-serif;
+  font-size: 13.5px;
+}
+
+.sim-ship-btn {
+  font-size: 13px;
+  padding: 7px 14px;
+}
+
 .dialogue-box {
   position: fixed;
   bottom: 88px;

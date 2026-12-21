@@ -18,6 +18,13 @@
 
   const MAX_BANNER_BYTES = 5 * 1024 * 1024;
   const ALLOWED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif']);
+  const STATUS_LABELS = {
+    pending: 'Pending Review',
+    reviewer_approved: 'Waiting Admin',
+    approved: 'Approved',
+    rejected: 'Rejected'
+  };
+
   let uploadedBannerUrl = '';
   let cdnConfigured = false;
   let isUploadingBanner = false;
@@ -99,10 +106,26 @@
       const body = document.createElement('div');
       body.className = 'sim-saved-body';
 
+      const head = document.createElement('div');
+      head.className = 'sim-saved-head';
+
       const title = document.createElement('strong');
       title.className = 'sim-saved-title';
       title.textContent = proj.name || 'Untitled Project';
-      body.appendChild(title);
+      head.appendChild(title);
+
+      const sub = proj.submission || null;
+      const badge = document.createElement('span');
+      badge.className = 'sim-ship-badge';
+      if (sub) {
+        badge.classList.add(`is-${sub.status}`);
+        badge.textContent = STATUS_LABELS[sub.status] || sub.status;
+      } else {
+        badge.classList.add('is-draft');
+        badge.textContent = 'Not Shipped';
+      }
+      head.appendChild(badge);
+      body.appendChild(head);
 
       if (proj.description) {
         const desc = document.createElement('p');
@@ -145,6 +168,82 @@
       }
       if (links.childNodes.length) {
         body.appendChild(links);
+      }
+
+      if (sub) {
+        const meta = document.createElement('p');
+        meta.className = 'sim-ship-meta';
+        if (sub.status === 'approved') {
+          meta.textContent = `Submission #${sub.id} · ${sub.hours}h · Awarded ${sub.frames_awarded} Frames`;
+        } else {
+          meta.textContent = `Submission #${sub.id} · ${sub.hours}h logged`;
+        }
+        body.appendChild(meta);
+
+        if (sub.reviewer_notes) {
+          const note = document.createElement('p');
+          note.className = 'sim-ship-note';
+          note.textContent = `Reviewer note: ${sub.reviewer_notes}`;
+          body.appendChild(note);
+        }
+      }
+
+      if (!sub || sub.status === 'rejected') {
+        const shipForm = document.createElement('form');
+        shipForm.className = 'sim-ship-form';
+
+        const hoursInput = document.createElement('input');
+        hoursInput.type = 'number';
+        hoursInput.min = '0';
+        hoursInput.max = '1000';
+        hoursInput.step = '0.25';
+        hoursInput.placeholder = 'Hours (e.g. 4.5)';
+        hoursInput.className = 'sim-ship-hours';
+        hoursInput.setAttribute('aria-label', 'Hours to ship');
+        hoursInput.value = sub && sub.hours ? String(sub.hours) : '';
+
+        const shipBtn = document.createElement('button');
+        shipBtn.type = 'submit';
+        shipBtn.className = 'sim-submit-btn sim-ship-btn';
+        shipBtn.textContent = sub && sub.status === 'rejected' ? 'Re-ship Project' : 'Ship Project';
+
+        const shipMsg = document.createElement('p');
+        shipMsg.className = 'sim-status hidden';
+        shipMsg.setAttribute('role', 'status');
+
+        shipForm.appendChild(hoursInput);
+        shipForm.appendChild(shipBtn);
+        shipForm.appendChild(shipMsg);
+
+        shipForm.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          const rawVal = hoursInput.value.trim();
+          const hours = rawVal === '' ? 0 : Number(rawVal);
+          if (!Number.isFinite(hours) || hours < 0 || hours > 1000) {
+            setStatus(shipMsg, 'Enter hours between 0 and 1000.', true);
+            return;
+          }
+          shipBtn.disabled = true;
+          shipMsg.classList.add('hidden');
+          try {
+            const res = await fetch(`/auth/projects/${encodeURIComponent(proj.id)}/ship`, {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ hours })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              throw new Error(data.error || 'Could not ship project.');
+            }
+            await loadProjects();
+          } catch (err) {
+            setStatus(shipMsg, err.message || 'Could not ship project.', true);
+            shipBtn.disabled = false;
+          }
+        });
+
+        body.appendChild(shipForm);
       }
 
       card.appendChild(body);
@@ -309,6 +408,12 @@
       setStatus(statusEl, err.message || 'Could not create project.', true);
     } finally {
       submitEl.disabled = false;
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      loadProjects();
     }
   });
 
