@@ -333,6 +333,15 @@ body.is-authenticated.is-intro-active .dash-float-nav {
   transform: translateY(-1px);
 }
 
+.sim-submit-btn.is-deduct {
+  background: #ec3750;
+  color: #ffffff;
+}
+
+.sim-submit-btn.is-deduct:hover {
+  background: #ff4761;
+}
+
 .sim-submit-btn:disabled {
   opacity: 0.6;
   cursor: wait;

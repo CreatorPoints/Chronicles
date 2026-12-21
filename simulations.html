@@ -56,7 +56,7 @@
             </label>
             <label class="sim-field">
               <span>Number of frames</span>
-              <input type="number" id="simFramesAmount" step="1" min="-100000" max="100000" placeholder="100" required>
+              <input type="number" id="simFramesAmount" step="1" min="1" max="100000" placeholder="100" required>
             </label>
             <label class="sim-field">
               <span>Message</span>
@@ -64,6 +64,26 @@
             </label>
             <button type="submit" class="sim-submit-btn" id="simFramesSubmit">Add Frames</button>
             <p class="sim-status hidden" id="simFramesStatus" role="status"></p>
+          </form>
+        </article>
+
+        <article class="sim-card">
+          <h2>Deduct custom amount of frames</h2>
+          <form class="sim-form" id="simDeductForm" novalidate>
+            <label class="sim-field">
+              <span>User (locked to you)</span>
+              <input type="text" id="simDeductTargetUser" value="Loading..." readonly aria-readonly="true">
+            </label>
+            <label class="sim-field">
+              <span>Number of frames</span>
+              <input type="number" id="simDeductAmount" step="1" min="1" max="100000" placeholder="50" required>
+            </label>
+            <label class="sim-field">
+              <span>Message</span>
+              <textarea id="simDeductMessage" rows="3" maxlength="200" placeholder="Reason for deducting frames..." required></textarea>
+            </label>
+            <button type="submit" class="sim-submit-btn is-deduct" id="simDeductSubmit">Deduct Frames</button>
+            <p class="sim-status hidden" id="simDeductStatus" role="status"></p>
           </form>
         </article>
       </section>
