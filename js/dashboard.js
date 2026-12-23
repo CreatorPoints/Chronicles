@@ -10,7 +10,7 @@ const dashGreeting = document.getElementById('dashGreeting');
 const replayIntroBtn = document.getElementById('replayIntroBtn');
 
 const LAUNCH_UTC_MS = Date.UTC(2027, 2, 23, 18, 30, 0);
-const ORGANISER_SLACK_ID = 'U0BQFSHAV9T';
+const ORGANISER_SLACK_IDS = new Set(['U0BQFSHAV9T', 'U06LWHNLL3B', 'U081SNW7JUA']);
 
 function padTwo(value) {
   return String(value).padStart(2, '0');
@@ -52,7 +52,7 @@ function startCountdownLoop() {
 
 const isOrganiserSession = (data) => {
   const slackId = typeof data?.user?.slack_id === 'string' ? data.user.slack_id.trim().toUpperCase() : '';
-  return data?.role === 'admin' && slackId === ORGANISER_SLACK_ID;
+  return data?.role === 'admin' && ORGANISER_SLACK_IDS.has(slackId);
 };
 
 const showOrganiserDashboard = (data) => {

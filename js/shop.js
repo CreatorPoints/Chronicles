@@ -471,7 +471,7 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-const ORGANISER_SLACK_ID = 'U0BQFSHAV9T';
+const ORGANISER_SLACK_IDS = new Set(['U0BQFSHAV9T', 'U06LWHNLL3B', 'U081SNW7JUA']);
 
 async function verifySessionAndLoad() {
   try {
@@ -486,7 +486,7 @@ async function verifySessionAndLoad() {
       return;
     }
     const slackId = typeof data.user?.slack_id === 'string' ? data.user.slack_id.trim().toUpperCase() : '';
-    const isOrganiser = data.role === 'admin' && slackId === ORGANISER_SLACK_ID;
+    const isOrganiser = data.role === 'admin' && ORGANISER_SLACK_IDS.has(slackId);
     if (!isOrganiser) {
       window.location.replace('/dashboard');
       return;
