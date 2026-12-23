@@ -49,15 +49,26 @@
 
       <div id="shopStatusBanner" class="shop-banner hidden" role="status"></div>
 
-      <div class="shop-filters" id="shopFilters" role="tablist" aria-label="Shop categories">
-        <button type="button" class="shop-filter-btn is-active" data-category="all">All</button>
-        <button type="button" class="shop-filter-btn" data-category="stickers">Stickers</button>
-        <button type="button" class="shop-filter-btn" data-category="grant">Grant</button>
-        <button type="button" class="shop-filter-btn" data-category="game">Game Key</button>
-        <button type="button" class="shop-filter-btn" data-category="physical-items">Physical Items</button>
-        <button type="button" class="shop-filter-btn" data-category="license">Software License</button>
-        <button type="button" class="shop-filter-btn" data-category="other">Other</button>
-      </div>
+      <section class="shop-toolbar" aria-label="Shop search and filters">
+        <div class="shop-search-wrap">
+          <input id="shopSearchInput" type="search" class="shop-control-input" placeholder="Search shop items..." aria-label="Search shop items" autocomplete="off">
+        </div>
+        <select id="shopCategorySelect" class="shop-control-select" aria-label="Filter by category">
+          <option value="all">All Categories</option>
+          <option value="stickers">Stickers</option>
+          <option value="grant">Grant</option>
+          <option value="game">Game Key</option>
+          <option value="physical-items">Physical Items</option>
+          <option value="license">Software License</option>
+          <option value="other">Other</option>
+        </select>
+        <select id="shopSortSelect" class="shop-control-select" aria-label="Sort by price">
+          <option value="default">Sort: Default</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+        </select>
+        <button type="button" id="shopAffordableBtn" class="shop-filter-btn" aria-pressed="false">Affordable Now</button>
+      </section>
 
       <section id="shopCatalogGrid" class="chronicles-shop-grid" aria-label="Shop items"></section>
 
