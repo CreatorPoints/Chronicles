@@ -111,7 +111,14 @@
 
       const title = document.createElement('strong');
       title.className = 'sim-saved-title';
-      title.textContent = proj.name || 'Untitled Project';
+      if (typeof proj.uid === 'string' && /^[a-f0-9]{16}$/i.test(proj.uid)) {
+        const titleLink = document.createElement('a');
+        titleLink.href = `/projects/${encodeURIComponent(proj.uid.toLowerCase())}`;
+        titleLink.textContent = proj.name || 'Untitled Project';
+        title.appendChild(titleLink);
+      } else {
+        title.textContent = proj.name || 'Untitled Project';
+      }
       head.appendChild(title);
 
       const sub = proj.submission || null;
