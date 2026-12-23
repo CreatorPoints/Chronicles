@@ -171,15 +171,52 @@ body.is-authenticated .shop-main {
   transition: border-color 0.15s ease;
 }
 
-.shop-control-select {
+.shop-control-select,
+.shop-modal-form select {
+  appearance: none;
+  -webkit-appearance: none;
   width: auto;
-  min-width: 165px;
+  min-width: 175px;
+  padding-right: 36px;
   cursor: pointer;
+  background-color: rgba(11, 25, 44, 0.94);
+  background-image:
+    linear-gradient(45deg, transparent 50%, #ffeb3b 50%),
+    linear-gradient(135deg, #ffeb3b 50%, transparent 50%);
+  background-position:
+    calc(100% - 19px) 50%,
+    calc(100% - 14px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  font-family: 'Sniglet', cursive, sans-serif;
+  font-size: 14px;
+  color: #f8fafc;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.shop-control-select:hover,
+.shop-modal-form select:hover {
+  border-color: rgba(255, 235, 59, 0.65);
+  background-color: rgba(15, 34, 58, 0.98);
+}
+
+.shop-control-select option,
+.shop-modal-form select option {
+  background-color: #0b192c;
+  color: #f8fafc;
+  font-family: 'Sniglet', cursive, sans-serif;
+  padding: 8px 12px;
+}
+
+.shop-modal-form select {
+  width: 100%;
 }
 
 .shop-control-input:focus,
-.shop-control-select:focus {
+.shop-control-select:focus,
+.shop-modal-form select:focus {
   border-color: #ffeb3b;
+  box-shadow: 0 0 0 2px rgba(255, 235, 59, 0.22);
 }
 
 .shop-filter-btn {
