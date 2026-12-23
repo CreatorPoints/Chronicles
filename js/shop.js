@@ -1,6 +1,5 @@
 const logoutBtn = document.getElementById('logoutBtn');
 const shopBalanceValue = document.getElementById('shopBalanceValue');
-const shopEligibilityNote = document.getElementById('shopEligibilityNote');
 const shopStatusBanner = document.getElementById('shopStatusBanner');
 const shopFilters = document.getElementById('shopFilters');
 const shopCatalogGrid = document.getElementById('shopCatalogGrid');
@@ -243,9 +242,6 @@ async function loadShop() {
       orders: Array.isArray(data.orders) ? data.orders : []
     };
     shopBalanceValue.textContent = `${shopState.framesBalance} Frames`;
-    shopEligibilityNote.textContent = shopState.yswsEligible
-      ? 'YSWS Eligible'
-      : `YSWS verification required (${data.verificationStatus || 'unknown'})`;
 
     if (selectedOrderItem) {
       const updatedSelected = shopState.items.find((item) => item.id === selectedOrderItem.id);
