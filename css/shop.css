@@ -140,22 +140,59 @@ body.is-authenticated .shop-main {
   color: #fecaca;
 }
 
-.shop-filters {
+.shop-toolbar {
+  background: rgba(0, 0, 0, 0.72);
+  border: 1.5px solid rgba(255, 235, 59, 0.28);
+  border-radius: 18px;
+  padding: 14px 16px;
+  box-shadow: var(--hc-shadow-card, 0 8px 28px rgba(0, 0, 0, 0.4));
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
+}
+
+.shop-search-wrap {
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+
+.shop-control-input,
+.shop-control-select {
+  width: 100%;
+  background: rgba(11, 25, 44, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  padding: 9px 14px;
+  color: #fff;
+  font-family: 'Sniglet', cursive, sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.shop-control-select {
+  width: auto;
+  min-width: 165px;
+  cursor: pointer;
+}
+
+.shop-control-input:focus,
+.shop-control-select:focus {
+  border-color: #ffeb3b;
 }
 
 .shop-filter-btn {
-  background: rgba(11, 25, 44, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(11, 25, 44, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   color: #e2e8f0;
   border-radius: 999px;
-  padding: 7px 14px;
+  padding: 8px 16px;
   font-family: 'Gaegu', cursive;
   font-size: 18px;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
   transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
 
@@ -163,7 +200,7 @@ body.is-authenticated .shop-main {
 .shop-filter-btn.is-active {
   border-color: #ffeb3b;
   color: #ffeb3b;
-  background: rgba(255, 235, 59, 0.12);
+  background: rgba(255, 235, 59, 0.14);
 }
 
 .chronicles-shop-grid {
