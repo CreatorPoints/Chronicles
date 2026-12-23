@@ -54,7 +54,7 @@
         <button type="button" class="shop-filter-btn" data-category="stickers">Stickers</button>
         <button type="button" class="shop-filter-btn" data-category="grant">Grant</button>
         <button type="button" class="shop-filter-btn" data-category="game">Game Key</button>
-        <button type="button" class="shop-filter-btn" data-category="item-ship-local">Item Ship (Local)</button>
+        <button type="button" class="shop-filter-btn" data-category="physical-items">Physical Items</button>
         <button type="button" class="shop-filter-btn" data-category="license">Software License</button>
         <button type="button" class="shop-filter-btn" data-category="other">Other</button>
       </div>
@@ -68,10 +68,28 @@
     </main>
 
     <div id="orderModal" class="shop-modal hidden" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
-      <div class="shop-modal-card">
-        <h2 id="orderModalTitle">Confirm Order</h2>
-        <p id="orderModalSummary" class="shop-modal-summary"></p>
+      <div class="shop-modal-card shop-detail-pane">
+        <div class="shop-detail-top">
+          <div class="shop-detail-badges">
+            <span id="orderModalCategory" class="chronicles-shop-cat"></span>
+            <span id="orderModalPrice" class="chronicles-shop-price"></span>
+          </div>
+          <button type="button" class="shop-detail-close" id="closeOrderModalBtn" aria-label="Close">&times;</button>
+        </div>
+        <div class="shop-detail-media">
+          <img id="orderModalImg" class="chronicles-shop-img" src="" alt="">
+        </div>
+        <div class="shop-detail-info">
+          <h2 id="orderModalTitle"></h2>
+          <p id="orderModalDesc" class="shop-detail-desc"></p>
+          <div id="orderModalUsd" class="chronicles-shop-usd"></div>
+        </div>
         <form id="orderForm" class="shop-modal-form">
+          <label id="orderVariantWrap" class="hidden">
+            <span>Select Option</span>
+            <select id="orderVariantSelect"></select>
+          </label>
+          <p id="orderModalSummary" class="shop-modal-summary"></p>
           <label>
             <span>Quantity</span>
             <input id="orderQuantityInput" type="number" min="1" max="20" step="1" value="1" required>
@@ -82,7 +100,7 @@
           </label>
           <div class="shop-modal-actions">
             <button type="submit" class="chronicles-shop-btn" id="confirmOrderBtn">Place Order</button>
-            <button type="button" class="shop-cancel-btn" id="cancelOrderBtn">Cancel</button>
+            <button type="button" class="shop-cancel-btn" id="cancelOrderBtn">Close</button>
           </div>
         </form>
       </div>

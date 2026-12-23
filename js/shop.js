@@ -6,18 +6,26 @@ const shopCatalogGrid = document.getElementById('shopCatalogGrid');
 const shopOrdersList = document.getElementById('shopOrdersList');
 
 const orderModal = document.getElementById('orderModal');
+const orderModalCategory = document.getElementById('orderModalCategory');
+const orderModalPrice = document.getElementById('orderModalPrice');
+const orderModalImg = document.getElementById('orderModalImg');
 const orderModalTitle = document.getElementById('orderModalTitle');
+const orderModalDesc = document.getElementById('orderModalDesc');
+const orderModalUsd = document.getElementById('orderModalUsd');
+const orderVariantWrap = document.getElementById('orderVariantWrap');
+const orderVariantSelect = document.getElementById('orderVariantSelect');
 const orderModalSummary = document.getElementById('orderModalSummary');
 const orderForm = document.getElementById('orderForm');
 const orderQuantityInput = document.getElementById('orderQuantityInput');
 const orderDeliveryInput = document.getElementById('orderDeliveryInput');
 const confirmOrderBtn = document.getElementById('confirmOrderBtn');
 const cancelOrderBtn = document.getElementById('cancelOrderBtn');
+const closeOrderModalBtn = document.getElementById('closeOrderModalBtn');
 
 const CATEGORY_LABELS = {
   grant: 'Grant',
   stickers: 'Stickers',
-  'item-ship-local': 'Item Ship (Local)',
+  'physical-items': 'Physical Items',
   license: 'Software License',
   game: 'Game Key',
   other: 'Other'
@@ -31,6 +39,7 @@ let shopState = {
   orders: []
 };
 let selectedOrderItem = null;
+let selectedVariantId = '';
 let currentShopVersion = 0;
 let shopLoadInFlight = false;
 let shopReloadQueued = false;
@@ -64,6 +73,18 @@ function sanitizeImageSrc(rawUrl) {
   return '';
 }
 
+function getItemVariants(item) {
+  return Array.isArray(item?.variants) && item.variants.length > 0 ? item.variants : null;
+}
+
+function getSelectedVariant() {
+  const variants = getItemVariants(selectedOrderItem);
+  if (!variants) {
+    return null;
+  }
+  return variants.find((v) => v.id === selectedVariantId) || variants[0] || null;
+}
+
 function renderCatalog() {
   shopCatalogGrid.replaceChildren();
   const visibleItems = activeCategory === 'all'
@@ -80,8 +101,12 @@ function renderCatalog() {
 
   for (const item of visibleItems) {
     const card = document.createElement('article');
-    card.className = 'chronicles-shop-card';
+    card.className = 'chronicles-shop-card is-selectable';
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-label', `View ${item.name}`);
 
+    const variants = getItemVariants(item);
     const top = document.createElement('div');
     top.className = 'chronicles-shop-card-top';
     const catPill = document.createElement('span');
@@ -94,6 +119,8 @@ function renderCatalog() {
     if (!hasPrice) {
       pricePill.classList.add('is-na');
       pricePill.textContent = 'N/A Frames';
+    } else if (variants) {
+      pricePill.textContent = `From ${item.frames_price} Frames`;
     } else {
       pricePill.textContent = `${item.frames_price} Frames`;
     }
@@ -121,7 +148,9 @@ function renderCatalog() {
     title.textContent = item.name;
     const desc = document.createElement('p');
     desc.className = 'chronicles-shop-desc';
-    desc.textContent = item.description || '';
+    desc.textContent = variants
+      ? `${variants.length} options available`
+      : (item.description || '');
     const usd = document.createElement('div');
     usd.className = 'chronicles-shop-usd';
     usd.textContent = hasPrice ? `Value: ~$${(Number(item.frames_price) / 10).toFixed(2)} USD` : 'Value: N/A';
@@ -135,20 +164,19 @@ function renderCatalog() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'chronicles-shop-btn';
+    btn.textContent = variants ? 'View Options' : 'View Details';
+    btn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      openOrderModal(item);
+    });
 
-    if (!hasPrice || !item.is_purchasable) {
-      btn.disabled = true;
-      btn.textContent = 'N/A — Coming Soon';
-    } else if (!shopState.yswsEligible) {
-      btn.disabled = true;
-      btn.textContent = 'YSWS Verification Required';
-    } else if (shopState.framesBalance < item.frames_price) {
-      btn.disabled = true;
-      btn.textContent = `Need ${item.frames_price - shopState.framesBalance} more Frames`;
-    } else {
-      btn.textContent = 'Buy Now';
-      btn.addEventListener('click', () => openOrderModal(item));
-    }
+    card.addEventListener('click', () => openOrderModal(item));
+    card.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openOrderModal(item);
+      }
+    });
 
     footer.appendChild(btn);
     card.appendChild(footer);
@@ -199,13 +227,36 @@ function openOrderModal(item) {
   selectedOrderItem = item;
   orderQuantityInput.value = '1';
   orderDeliveryInput.value = '';
-  orderModalTitle.textContent = `Order ${item.name}`;
+  orderModalTitle.textContent = item.name;
+  orderModalCategory.textContent = CATEGORY_LABELS[item.category] || item.category;
+
+  const variants = getItemVariants(item);
+  orderVariantSelect.replaceChildren();
+  if (variants) {
+    selectedVariantId = variants[0].id;
+    for (const variant of variants) {
+      const opt = document.createElement('option');
+      opt.value = variant.id;
+      const vp = variant.frames_price !== null && variant.frames_price !== undefined
+        ? `${variant.frames_price} Frames`
+        : 'N/A';
+      opt.textContent = `${variant.name} — ${vp}`;
+      orderVariantSelect.appendChild(opt);
+    }
+    orderVariantSelect.value = selectedVariantId;
+    orderVariantWrap.classList.remove('hidden');
+  } else {
+    selectedVariantId = '';
+    orderVariantWrap.classList.add('hidden');
+  }
+
   updateOrderSummary();
   orderModal.classList.remove('hidden');
 }
 
 function closeOrderModal() {
   selectedOrderItem = null;
+  selectedVariantId = '';
   orderModal.classList.add('hidden');
 }
 
@@ -213,9 +264,51 @@ function updateOrderSummary() {
   if (!selectedOrderItem) {
     return;
   }
+  const activeOption = getSelectedVariant() || selectedOrderItem;
+  const hasPrice = activeOption.frames_price !== null && activeOption.frames_price !== undefined;
+  const isBuyable = hasPrice && Boolean(activeOption.is_purchasable);
+  const price = hasPrice ? Number(activeOption.frames_price) : null;
+
+  orderModalPrice.textContent = hasPrice ? `${price} Frames` : 'N/A Frames';
+  orderModalPrice.classList.toggle('is-na', !hasPrice);
+  orderModalDesc.textContent = activeOption.description || selectedOrderItem.description || '';
+  orderModalUsd.textContent = hasPrice ? `Value: ~$${(price / 10).toFixed(2)} USD` : 'Value: N/A';
+
+  const safeSrc = sanitizeImageSrc(activeOption.image_url || selectedOrderItem.image_url);
+  if (safeSrc) {
+    orderModalImg.src = safeSrc;
+    orderModalImg.alt = activeOption.name || selectedOrderItem.name;
+    orderModalImg.classList.remove('hidden');
+  } else {
+    orderModalImg.removeAttribute('src');
+    orderModalImg.classList.add('hidden');
+  }
+
   const qty = Math.max(1, parseInt(orderQuantityInput.value, 10) || 1);
-  const total = qty * selectedOrderItem.frames_price;
+  if (!isBuyable) {
+    orderModalSummary.textContent = 'Total: N/A — Coming Soon';
+    confirmOrderBtn.disabled = true;
+    confirmOrderBtn.textContent = 'N/A — Coming Soon';
+    orderQuantityInput.disabled = true;
+    orderDeliveryInput.disabled = true;
+    return;
+  }
+
+  const total = qty * price;
   orderModalSummary.textContent = `Total: ${total} Frames ($${(total / 10).toFixed(2)} USD)`;
+  orderQuantityInput.disabled = false;
+  orderDeliveryInput.disabled = false;
+
+  if (!shopState.yswsEligible) {
+    confirmOrderBtn.disabled = true;
+    confirmOrderBtn.textContent = 'YSWS Verification Required';
+  } else if (shopState.framesBalance < total) {
+    confirmOrderBtn.disabled = true;
+    confirmOrderBtn.textContent = `Need ${total - shopState.framesBalance} more Frames`;
+  } else {
+    confirmOrderBtn.disabled = false;
+    confirmOrderBtn.textContent = 'Place Order';
+  }
 }
 
 async function loadShop() {
@@ -245,7 +338,7 @@ async function loadShop() {
 
     if (selectedOrderItem) {
       const updatedSelected = shopState.items.find((item) => item.id === selectedOrderItem.id);
-      if (!updatedSelected || updatedSelected.frames_price === null || !updatedSelected.is_purchasable) {
+      if (!updatedSelected) {
         closeOrderModal();
         showBanner('This item is no longer available.', true);
       } else {
@@ -357,7 +450,24 @@ for (const btn of shopFilters.querySelectorAll('.shop-filter-btn')) {
 }
 
 orderQuantityInput.addEventListener('input', updateOrderSummary);
+orderVariantSelect.addEventListener('change', () => {
+  selectedVariantId = orderVariantSelect.value;
+  updateOrderSummary();
+});
 cancelOrderBtn.addEventListener('click', closeOrderModal);
+if (closeOrderModalBtn) {
+  closeOrderModalBtn.addEventListener('click', closeOrderModal);
+}
+orderModal.addEventListener('click', (event) => {
+  if (event.target === orderModal) {
+    closeOrderModal();
+  }
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !orderModal.classList.contains('hidden')) {
+    closeOrderModal();
+  }
+});
 
 orderForm.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -367,15 +477,19 @@ orderForm.addEventListener('submit', async (event) => {
   confirmOrderBtn.disabled = true;
   clearBanner();
   try {
+    const payload = {
+      item_id: selectedOrderItem.id,
+      quantity: Number(orderQuantityInput.value),
+      delivery_info: orderDeliveryInput.value.trim()
+    };
+    if (selectedVariantId) {
+      payload.variant_id = selectedVariantId;
+    }
     const res = await fetch('/auth/shop/orders', {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        item_id: selectedOrderItem.id,
-        quantity: Number(orderQuantityInput.value),
-        delivery_info: orderDeliveryInput.value.trim()
-      })
+      body: JSON.stringify(payload)
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
