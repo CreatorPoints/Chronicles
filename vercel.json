@@ -197,11 +197,11 @@
     },
     {
       "source": "/projects",
-      "destination": "/projects.html"
+      "destination": "/dashboard"
     },
     {
       "source": "/projects/:uid",
-      "destination": "/projects.html"
+      "destination": "/project-view"
     },
     {
       "source": "/settings",
