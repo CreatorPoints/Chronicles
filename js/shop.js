@@ -62,7 +62,7 @@ function sanitizeImageSrc(rawUrl) {
   }
   const trimmed = rawUrl.trim();
   if (/^\/assets\/[a-zA-Z0-9_\/-]+\.(png|jpg|jpeg|webp|svg|gif)$/.test(trimmed)) {
-    return trimmed;
+    return trimmed.startsWith('/assets/shop/') ? `${trimmed}?v=2` : trimmed;
   }
   try {
     const parsed = new URL(trimmed);
