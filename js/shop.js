@@ -303,8 +303,10 @@ function updateOrderSummary() {
     confirmOrderBtn.disabled = true;
     confirmOrderBtn.textContent = 'YSWS Verification Required';
   } else if (shopState.framesBalance < total) {
+    const missingFrames = total - shopState.framesBalance;
+    const missingHours = (missingFrames / 50).toFixed(2);
     confirmOrderBtn.disabled = true;
-    confirmOrderBtn.textContent = `Need ${total - shopState.framesBalance} more Frames`;
+    confirmOrderBtn.textContent = `Need ${missingFrames} more Frames (~${missingHours} hours)`;
   } else {
     confirmOrderBtn.disabled = false;
     confirmOrderBtn.textContent = 'Place Order';
