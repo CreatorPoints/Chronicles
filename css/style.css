@@ -78,6 +78,19 @@ section {
   transition: opacity 0.8s var(--hc-ease-out, cubic-bezier(0.37, 0, 0.63, 1)), transform 0.8s var(--hc-ease-out, cubic-bezier(0.37, 0, 0.63, 1));
 }
 
+.hero-logo-heading {
+  margin: 0 0 18px 0;
+  line-height: 0;
+}
+
+.hero-logo {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin: 0 auto;
+}
+
 h1 {
   font-family: 'DynaPuff', cursive;
   font-size: clamp(40px, 7vw, 84px);
@@ -704,6 +717,9 @@ section.is-visible .cta-header {
     overflow-y: visible;
     border-radius: 18px;
   }
+  .hero-logo-heading {
+    margin-bottom: 12px;
+  }
   h1 {
     font-size: clamp(32px, 8.5vw, 48px);
     margin-bottom: 12px;
@@ -865,6 +881,9 @@ section.is-visible .cta-header {
   .content-box,
   .faq-box {
     padding: 14px 18px;
+  }
+  .hero-logo-heading {
+    margin-bottom: 8px;
   }
   h1 {
     font-size: clamp(26px, 6vh, 38px);
