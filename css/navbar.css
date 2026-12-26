@@ -374,7 +374,7 @@ body.is-authenticated .dash-ribbon-btn {
   position: relative;
   margin-top: -1px;
   padding: 10px 9% 18px 10%;
-  background-image: url('/assets/scroll-mid.png');
+  background-image: url('/assets/scroll-mid.png?v=2');
   background-repeat: repeat-y;
   background-size: 100% auto;
   z-index: 2;

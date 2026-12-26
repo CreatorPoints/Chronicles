@@ -420,7 +420,7 @@ function buildScrollMenu() {
 
   const bgTop = document.createElement('img');
   bgTop.className = 'scroll-slice-img';
-  bgTop.src = '/assets/scroll-top.png';
+  bgTop.src = '/assets/scroll-top.png?v=2';
   bgTop.alt = '';
   bgTop.setAttribute('aria-hidden', 'true');
   topCap.appendChild(bgTop);
@@ -481,7 +481,7 @@ function buildScrollMenu() {
 
   const endCap = document.createElement('img');
   endCap.className = 'scroll-slice-img scroll-cap-end';
-  endCap.src = '/assets/scroll-end.png';
+  endCap.src = '/assets/scroll-end.png?v=2';
   endCap.alt = '';
   endCap.setAttribute('aria-hidden', 'true');
   frame.appendChild(endCap);
