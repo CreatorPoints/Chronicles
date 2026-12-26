@@ -96,7 +96,8 @@ body.is-authenticated .desk-main {
 }
 
 body.is-authenticated.is-intro-active .desk-main,
-body.is-authenticated.is-intro-active .dash-float-nav {
+body.is-authenticated.is-intro-active .dash-float-nav,
+body.is-authenticated.is-intro-active .dash-ribbon-btn {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
