@@ -8,7 +8,10 @@ const shopAffordableBtn = document.getElementById('shopAffordableBtn');
 const shopShelfTop = document.getElementById('shopShelfTop');
 const shopShelfBottom = document.getElementById('shopShelfBottom');
 const shopEmptyNote = document.getElementById('shopEmptyNote');
-const shopCatalogExtra = document.getElementById('shopCatalogExtra');
+const shopCounterBalanceValue = document.getElementById('shopCounterBalanceValue');
+const shopPagePrev = document.getElementById('shopPagePrev');
+const shopPageNext = document.getElementById('shopPageNext');
+const shopPageLabel = document.getElementById('shopPageLabel');
 const shopOrdersList = document.getElementById('shopOrdersList');
 
 const orderModal = document.getElementById('orderModal');
@@ -41,6 +44,8 @@ let activeCategory = 'all';
 let searchQuery = '';
 let sortMode = 'default';
 let affordableOnly = false;
+let currentPage = 1;
+const ITEMS_PER_PAGE = 8;
 let shopState = {
   framesBalance: 0,
   yswsEligible: false,
@@ -171,7 +176,6 @@ function buildShelfCard(item) {
 function renderCatalog() {
   shopShelfTop.replaceChildren();
   shopShelfBottom.replaceChildren();
-  shopCatalogExtra.replaceChildren();
   const query = searchQuery.trim().toLowerCase();
   let visibleItems = shopState.items.filter((item) => {
     if (activeCategory !== 'all' && item.category !== activeCategory) {
@@ -201,33 +205,42 @@ function renderCatalog() {
     });
   }
 
+  const totalPages = Math.max(1, Math.ceil(visibleItems.length / ITEMS_PER_PAGE));
+  if (currentPage > totalPages) {
+    currentPage = totalPages;
+  }
+  if (currentPage < 1) {
+    currentPage = 1;
+  }
+  if (shopPageLabel) {
+    shopPageLabel.textContent = `${currentPage}/${totalPages}`;
+  }
+  if (shopPagePrev) {
+    shopPagePrev.disabled = currentPage <= 1;
+  }
+  if (shopPageNext) {
+    shopPageNext.disabled = currentPage >= totalPages;
+  }
+
   if (!visibleItems.length) {
     shopEmptyNote.textContent = affordableOnly
       ? 'No items you can afford right now match these filters.'
       : 'No shop items match these filters.';
     shopEmptyNote.classList.remove('hidden');
-    shopCatalogExtra.classList.add('hidden');
     return;
   }
 
   shopEmptyNote.classList.add('hidden');
-  const topItems = visibleItems.slice(0, 4);
-  const bottomItems = visibleItems.slice(4, 8);
-  const extraItems = visibleItems.slice(8);
+  const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
+  const pageItems = visibleItems.slice(startIdx, startIdx + ITEMS_PER_PAGE);
+  const topItems = pageItems.slice(0, 4);
+  const bottomItems = pageItems.slice(4, 8);
 
   for (const item of topItems) {
     shopShelfTop.appendChild(buildShelfCard(item));
   }
   for (const item of bottomItems) {
     shopShelfBottom.appendChild(buildShelfCard(item));
-  }
-  if (extraItems.length) {
-    shopCatalogExtra.classList.remove('hidden');
-    for (const item of extraItems) {
-      shopCatalogExtra.appendChild(buildShelfCard(item));
-    }
-  } else {
-    shopCatalogExtra.classList.add('hidden');
   }
 }
 
@@ -384,6 +397,9 @@ async function loadShop() {
       orders: Array.isArray(data.orders) ? data.orders : []
     };
     shopBalanceValue.textContent = `${shopState.framesBalance} Frames`;
+    if (shopCounterBalanceValue) {
+      shopCounterBalanceValue.textContent = String(shopState.framesBalance);
+    }
 
     if (selectedOrderItem) {
       const updatedSelected = shopState.items.find((item) => item.id === selectedOrderItem.id);
@@ -490,25 +506,45 @@ async function verifySessionAndLoad() {
 
 shopSearchInput.addEventListener('input', () => {
   searchQuery = shopSearchInput.value;
+  currentPage = 1;
   renderCatalog();
 });
 
 shopCategorySelect.addEventListener('change', () => {
   activeCategory = shopCategorySelect.value || 'all';
+  currentPage = 1;
   renderCatalog();
 });
 
 shopSortSelect.addEventListener('change', () => {
   sortMode = shopSortSelect.value || 'default';
+  currentPage = 1;
   renderCatalog();
 });
 
 shopAffordableBtn.addEventListener('click', () => {
   affordableOnly = !affordableOnly;
+  currentPage = 1;
   shopAffordableBtn.classList.toggle('is-active', affordableOnly);
   shopAffordableBtn.setAttribute('aria-pressed', String(affordableOnly));
   renderCatalog();
 });
+
+if (shopPagePrev) {
+  shopPagePrev.addEventListener('click', () => {
+    if (currentPage > 1) {
+      currentPage -= 1;
+      renderCatalog();
+    }
+  });
+}
+
+if (shopPageNext) {
+  shopPageNext.addEventListener('click', () => {
+    currentPage += 1;
+    renderCatalog();
+  });
+}
 
 orderQuantityInput.addEventListener('input', updateOrderSummary);
 orderVariantSelect.addEventListener('change', () => {
