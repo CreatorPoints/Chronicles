@@ -74,9 +74,19 @@
         <img src="/assets/shop.png" alt="" class="shop-stall-bg" aria-hidden="true">
         <div id="shopShelfTop" class="shop-shelf shop-shelf-top"></div>
         <div id="shopShelfBottom" class="shop-shelf shop-shelf-bottom"></div>
+        <div class="shop-counter-bar">
+          <div class="shop-counter-balance">
+            <span class="shop-counter-label">Frames:</span>
+            <strong id="shopCounterBalanceValue">0</strong>
+          </div>
+          <div class="shop-counter-pager" aria-label="Shop page navigation">
+            <button type="button" id="shopPagePrev" class="shop-pager-btn" aria-label="Previous page">&lsaquo;</button>
+            <span id="shopPageLabel" class="shop-pager-label">1/1</span>
+            <button type="button" id="shopPageNext" class="shop-pager-btn" aria-label="Next page">&rsaquo;</button>
+          </div>
+        </div>
         <p id="shopEmptyNote" class="shop-empty-note shop-stall-empty hidden"></p>
       </section>
-      <section id="shopCatalogExtra" class="chronicles-shop-grid hidden" aria-label="More shop items"></section>
 
       <section class="shop-orders-section">
         <h2>My Orders</h2>
