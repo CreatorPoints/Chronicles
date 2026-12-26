@@ -254,16 +254,37 @@ body.is-authenticated .dash-ribbon-btn {
   z-index: 250;
   background: rgba(5, 10, 18, 0.72);
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: center;
-  padding: 20px 16px 0;
+  padding: 28px 16px 36px;
+  overflow-y: auto;
 }
 
 .scroll-menu-frame {
   position: relative;
   width: min(94vw, 880px);
-  aspect-ratio: 1515 / 1023;
+  display: flex;
+  flex-direction: column;
+  filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.65));
   animation: scrollPopUp 0.2s ease-out;
+}
+
+.scroll-cap-top {
+  position: relative;
+  width: 100%;
+  line-height: 0;
+}
+
+.scroll-slice-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+.scroll-cap-end {
+  margin-top: -1px;
 }
 
 @keyframes scrollPopUp {
@@ -275,17 +296,6 @@ body.is-authenticated .dash-ribbon-btn {
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-.scroll-menu-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
-  pointer-events: none;
-  user-select: none;
-  filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.65));
 }
 
 .scroll-menu-close {
@@ -310,10 +320,10 @@ body.is-authenticated .dash-ribbon-btn {
 
 .scroll-menu-tabs {
   position: absolute;
-  top: 3%;
+  top: 12%;
   left: 10%;
-  right: 10%;
-  height: 17%;
+  right: 8%;
+  bottom: 10%;
   z-index: 3;
   display: flex;
   align-items: center;
@@ -361,11 +371,12 @@ body.is-authenticated .dash-ribbon-btn {
 }
 
 .scroll-menu-body {
-  position: absolute;
-  top: 22.5%;
-  left: 12%;
-  right: 9%;
-  bottom: 8%;
+  position: relative;
+  margin-top: -1px;
+  padding: 10px 9% 18px 10%;
+  background-image: url('/assets/scroll-mid.png');
+  background-repeat: repeat-y;
+  background-size: 100% auto;
   z-index: 2;
   display: flex;
   flex-direction: column;
@@ -373,7 +384,7 @@ body.is-authenticated .dash-ribbon-btn {
   gap: 12px;
   color: #2a1b0d;
   text-align: center;
-  overflow-y: auto;
+  min-height: 220px;
 }
 
 .scroll-menu-rule {

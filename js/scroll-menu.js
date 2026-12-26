@@ -415,12 +415,15 @@ function buildScrollMenu() {
   const frame = document.createElement('div');
   frame.className = 'scroll-menu-frame';
 
-  const bg = document.createElement('img');
-  bg.className = 'scroll-menu-bg';
-  bg.src = '/assets/scroll.png';
-  bg.alt = '';
-  bg.setAttribute('aria-hidden', 'true');
-  frame.appendChild(bg);
+  const topCap = document.createElement('div');
+  topCap.className = 'scroll-cap-top';
+
+  const bgTop = document.createElement('img');
+  bgTop.className = 'scroll-slice-img';
+  bgTop.src = '/assets/scroll-top.png';
+  bgTop.alt = '';
+  bgTop.setAttribute('aria-hidden', 'true');
+  topCap.appendChild(bgTop);
 
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
@@ -428,7 +431,7 @@ function buildScrollMenu() {
   closeBtn.setAttribute('aria-label', 'Close scroll');
   closeBtn.textContent = '\u00d7';
   closeBtn.addEventListener('click', closeScrollMenu);
-  frame.appendChild(closeBtn);
+  topCap.appendChild(closeBtn);
 
   const tabsBar = document.createElement('nav');
   tabsBar.className = 'scroll-menu-tabs';
@@ -459,7 +462,8 @@ function buildScrollMenu() {
     btn.addEventListener('click', () => selectScrollTab(tab.id));
     tabsBar.appendChild(btn);
   }
-  frame.appendChild(tabsBar);
+  topCap.appendChild(tabsBar);
+  frame.appendChild(topCap);
 
   const body = document.createElement('div');
   body.className = 'scroll-menu-body';
@@ -474,6 +478,14 @@ function buildScrollMenu() {
   body.appendChild(content);
 
   frame.appendChild(body);
+
+  const endCap = document.createElement('img');
+  endCap.className = 'scroll-slice-img scroll-cap-end';
+  endCap.src = '/assets/scroll-end.png';
+  endCap.alt = '';
+  endCap.setAttribute('aria-hidden', 'true');
+  frame.appendChild(endCap);
+
   backdrop.appendChild(frame);
 
   backdrop.addEventListener('click', (event) => {
