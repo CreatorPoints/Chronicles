@@ -49,27 +49,6 @@
 
       <div id="shopStatusBanner" class="shop-banner hidden" role="status"></div>
 
-      <section class="shop-toolbar" aria-label="Shop search and filters">
-        <div class="shop-search-wrap">
-          <input id="shopSearchInput" type="search" class="shop-control-input" placeholder="Search shop items..." aria-label="Search shop items" autocomplete="off">
-        </div>
-        <select id="shopCategorySelect" class="shop-control-select" aria-label="Filter by category">
-          <option value="all">All Categories</option>
-          <option value="stickers">Stickers</option>
-          <option value="grant">Grant</option>
-          <option value="game">Game Key</option>
-          <option value="physical-items">Physical Items</option>
-          <option value="license">Software License</option>
-          <option value="other">Other</option>
-        </select>
-        <select id="shopSortSelect" class="shop-control-select" aria-label="Sort by price">
-          <option value="default">Sort: Default</option>
-          <option value="price-asc">Price: Low to High</option>
-          <option value="price-desc">Price: High to Low</option>
-        </select>
-        <button type="button" id="shopAffordableBtn" class="shop-filter-btn" aria-pressed="false">Affordable Now</button>
-      </section>
-
       <section class="shop-stall" aria-label="Shop items">
         <img src="/assets/shop.png" alt="" class="shop-stall-bg" aria-hidden="true">
         <div id="shopShelfTop" class="shop-shelf shop-shelf-top"></div>
@@ -84,6 +63,26 @@
             <span id="shopPageLabel" class="shop-pager-label">1/1</span>
             <button type="button" id="shopPageNext" class="shop-pager-btn" aria-label="Next page">&rsaquo;</button>
           </div>
+        </div>
+        <div class="shop-toolbar shop-counter-toolbar" aria-label="Shop search and filters">
+          <div class="shop-search-wrap">
+            <input id="shopSearchInput" type="search" class="shop-control-input" placeholder="Search shop items..." aria-label="Search shop items" autocomplete="off">
+          </div>
+          <select id="shopCategorySelect" class="shop-control-select" aria-label="Filter by category">
+            <option value="all">All Categories</option>
+            <option value="stickers">Stickers</option>
+            <option value="grant">Grant</option>
+            <option value="game">Game Key</option>
+            <option value="physical-items">Physical Items</option>
+            <option value="license">Software License</option>
+            <option value="other">Other</option>
+          </select>
+          <select id="shopSortSelect" class="shop-control-select" aria-label="Sort by price">
+            <option value="default">Sort: Default</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
+          <button type="button" id="shopAffordableBtn" class="shop-filter-btn" aria-pressed="false">Affordable Now</button>
         </div>
         <p id="shopEmptyNote" class="shop-empty-note shop-stall-empty hidden"></p>
       </section>
