@@ -409,31 +409,36 @@ body.is-authenticated .dash-ribbon-btn {
 .scroll-stats-grid {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .scroll-stat-card {
   background: rgba(180, 130, 50, 0.12);
   border: 2px solid #2a1b0d;
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: 14px 12px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
 }
 
 .scroll-stat-label {
   font-family: 'Gaegu', cursive;
-  font-size: 16px;
+  font-size: clamp(14px, 1.8vw, 18px);
   font-weight: 700;
   color: #5c3d1e;
+  white-space: nowrap;
+  line-height: 1.2;
 }
 
 .scroll-stat-value {
   font-family: 'DynaPuff', cursive;
-  font-size: 20px;
+  font-size: clamp(20px, 2.5vw, 26px);
   color: #2a1b0d;
+  line-height: 1.1;
 }
 
 .scroll-list {
