@@ -70,7 +70,13 @@
         <button type="button" id="shopAffordableBtn" class="shop-filter-btn" aria-pressed="false">Affordable Now</button>
       </section>
 
-      <section id="shopCatalogGrid" class="chronicles-shop-grid" aria-label="Shop items"></section>
+      <section class="shop-stall" aria-label="Shop items">
+        <img src="/assets/shop.png" alt="" class="shop-stall-bg" aria-hidden="true">
+        <div id="shopShelfTop" class="shop-shelf shop-shelf-top"></div>
+        <div id="shopShelfBottom" class="shop-shelf shop-shelf-bottom"></div>
+        <p id="shopEmptyNote" class="shop-empty-note shop-stall-empty hidden"></p>
+      </section>
+      <section id="shopCatalogExtra" class="chronicles-shop-grid hidden" aria-label="More shop items"></section>
 
       <section class="shop-orders-section">
         <h2>My Orders</h2>

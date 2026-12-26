@@ -5,7 +5,10 @@ const shopSearchInput = document.getElementById('shopSearchInput');
 const shopCategorySelect = document.getElementById('shopCategorySelect');
 const shopSortSelect = document.getElementById('shopSortSelect');
 const shopAffordableBtn = document.getElementById('shopAffordableBtn');
-const shopCatalogGrid = document.getElementById('shopCatalogGrid');
+const shopShelfTop = document.getElementById('shopShelfTop');
+const shopShelfBottom = document.getElementById('shopShelfBottom');
+const shopEmptyNote = document.getElementById('shopEmptyNote');
+const shopCatalogExtra = document.getElementById('shopCatalogExtra');
 const shopOrdersList = document.getElementById('shopOrdersList');
 
 const orderModal = document.getElementById('orderModal');
@@ -120,8 +123,55 @@ function matchesSearch(item, query) {
   return fields.some((text) => text.toLowerCase().includes(query));
 }
 
+function buildShelfCard(item) {
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'shop-shelf-item';
+  card.setAttribute('aria-label', `View ${item.name}`);
+
+  const media = document.createElement('div');
+  media.className = 'shop-shelf-media';
+  const safeSrc = sanitizeImageSrc(item.image_url);
+  if (safeSrc) {
+    const img = document.createElement('img');
+    img.className = 'shop-shelf-img';
+    img.src = safeSrc;
+    img.alt = item.name;
+    img.loading = 'lazy';
+    media.appendChild(img);
+  }
+  card.appendChild(media);
+
+  const label = document.createElement('div');
+  label.className = 'shop-shelf-label';
+  const title = document.createElement('span');
+  title.className = 'shop-shelf-name';
+  title.textContent = item.name;
+
+  const variants = getItemVariants(item);
+  const hasPrice = item.frames_price !== null && item.frames_price !== undefined;
+  const price = document.createElement('span');
+  price.className = hasPrice ? 'shop-shelf-price' : 'shop-shelf-price is-na';
+  if (!hasPrice) {
+    price.textContent = 'N/A';
+  } else if (variants) {
+    price.textContent = `From ${item.frames_price}f`;
+  } else {
+    price.textContent = `${item.frames_price}f`;
+  }
+
+  label.appendChild(title);
+  label.appendChild(price);
+  card.appendChild(label);
+
+  card.addEventListener('click', () => openOrderModal(item));
+  return card;
+}
+
 function renderCatalog() {
-  shopCatalogGrid.replaceChildren();
+  shopShelfTop.replaceChildren();
+  shopShelfBottom.replaceChildren();
+  shopCatalogExtra.replaceChildren();
   const query = searchQuery.trim().toLowerCase();
   let visibleItems = shopState.items.filter((item) => {
     if (activeCategory !== 'all' && item.category !== activeCategory) {
@@ -152,97 +202,32 @@ function renderCatalog() {
   }
 
   if (!visibleItems.length) {
-    const empty = document.createElement('p');
-    empty.className = 'shop-empty-note';
-    empty.textContent = affordableOnly
+    shopEmptyNote.textContent = affordableOnly
       ? 'No items you can afford right now match these filters.'
       : 'No shop items match these filters.';
-    shopCatalogGrid.appendChild(empty);
+    shopEmptyNote.classList.remove('hidden');
+    shopCatalogExtra.classList.add('hidden');
     return;
   }
 
-  for (const item of visibleItems) {
-    const card = document.createElement('article');
-    card.className = 'chronicles-shop-card is-selectable';
-    card.tabIndex = 0;
-    card.setAttribute('role', 'button');
-    card.setAttribute('aria-label', `View ${item.name}`);
+  shopEmptyNote.classList.add('hidden');
+  const topItems = visibleItems.slice(0, 4);
+  const bottomItems = visibleItems.slice(4, 8);
+  const extraItems = visibleItems.slice(8);
 
-    const variants = getItemVariants(item);
-    const top = document.createElement('div');
-    top.className = 'chronicles-shop-card-top';
-    const catPill = document.createElement('span');
-    catPill.className = 'chronicles-shop-cat';
-    catPill.textContent = CATEGORY_LABELS[item.category] || item.category;
-
-    const pricePill = document.createElement('span');
-    pricePill.className = 'chronicles-shop-price';
-    const hasPrice = item.frames_price !== null && item.frames_price !== undefined;
-    if (!hasPrice) {
-      pricePill.classList.add('is-na');
-      pricePill.textContent = 'N/A Frames';
-    } else if (variants) {
-      pricePill.textContent = `From ${item.frames_price} Frames`;
-    } else {
-      pricePill.textContent = `${item.frames_price} Frames`;
+  for (const item of topItems) {
+    shopShelfTop.appendChild(buildShelfCard(item));
+  }
+  for (const item of bottomItems) {
+    shopShelfBottom.appendChild(buildShelfCard(item));
+  }
+  if (extraItems.length) {
+    shopCatalogExtra.classList.remove('hidden');
+    for (const item of extraItems) {
+      shopCatalogExtra.appendChild(buildShelfCard(item));
     }
-    top.appendChild(catPill);
-    top.appendChild(pricePill);
-    card.appendChild(top);
-
-    const media = document.createElement('div');
-    media.className = 'chronicles-shop-media';
-    const safeSrc = sanitizeImageSrc(item.image_url);
-    if (safeSrc) {
-      const img = document.createElement('img');
-      img.className = 'chronicles-shop-img';
-      img.src = safeSrc;
-      img.alt = item.name;
-      img.loading = 'lazy';
-      media.appendChild(img);
-    }
-    card.appendChild(media);
-
-    const body = document.createElement('div');
-    body.className = 'chronicles-shop-body';
-    const title = document.createElement('h3');
-    title.className = 'chronicles-shop-title';
-    title.textContent = item.name;
-    const desc = document.createElement('p');
-    desc.className = 'chronicles-shop-desc';
-    desc.textContent = variants
-      ? `${variants.length} options available`
-      : (item.description || '');
-    const usd = document.createElement('div');
-    usd.className = 'chronicles-shop-usd';
-    usd.textContent = hasPrice ? `Value: ~$${(Number(item.frames_price) / 10).toFixed(2)} USD` : 'Value: N/A';
-    body.appendChild(title);
-    body.appendChild(desc);
-    body.appendChild(usd);
-    card.appendChild(body);
-
-    const footer = document.createElement('div');
-    footer.className = 'chronicles-shop-footer';
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'chronicles-shop-btn';
-    btn.textContent = variants ? 'View Options' : 'View Details';
-    btn.addEventListener('click', (event) => {
-      event.stopPropagation();
-      openOrderModal(item);
-    });
-
-    card.addEventListener('click', () => openOrderModal(item));
-    card.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        openOrderModal(item);
-      }
-    });
-
-    footer.appendChild(btn);
-    card.appendChild(footer);
-    shopCatalogGrid.appendChild(card);
+  } else {
+    shopCatalogExtra.classList.add('hidden');
   }
 }
 
