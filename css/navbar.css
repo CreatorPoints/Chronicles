@@ -25,14 +25,6 @@
   display: block;
 }
 
-.brand-title {
-  font-family: 'DynaPuff', cursive;
-  font-size: 20px;
-  font-weight: 700;
-  color: #ffeb3b;
-  letter-spacing: -0.01em;
-}
-
 .brand-separator {
   color: rgba(255, 255, 255, 0.35);
   font-size: 18px;
@@ -153,9 +145,6 @@
   .brand-logo {
     height: 26px;
   }
-  .brand-title {
-    font-size: 18px;
-  }
   .hackclub-flag {
     height: 22px;
   }
@@ -253,85 +242,8 @@ body.is-authenticated .dash-ribbon-btn {
   visibility: visible;
 }
 
-.dash-float-nav {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 95;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px;
-  border-radius: 9999px;
-  background: rgba(11, 25, 44, 0.94);
-  border: 1.5px solid rgba(255, 235, 59, 0.35);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-  max-width: calc(100vw - 24px);
-  overflow-x: auto;
-  scrollbar-width: none;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.2s ease, visibility 0.2s ease;
-}
-
-.dash-float-nav::-webkit-scrollbar {
-  display: none;
-}
-
-body.is-authenticated .dash-float-nav {
-  opacity: 1;
-  visibility: visible;
-}
-
-.dash-float-nav a {
-  font-family: 'DynaPuff', cursive;
-  font-size: 14px;
-  font-weight: 700;
-  color: #e2e8f0;
-  text-decoration: none;
-  padding: 8px 16px;
-  border-radius: 9999px;
-  white-space: nowrap;
-  transition: color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
-}
-
-.dash-float-nav a:hover {
-  color: #ffeb3b;
-  background: rgba(255, 235, 59, 0.12);
-}
-
-.dash-float-nav a[aria-current="page"] {
-  background: #ffeb3b;
-  color: #0b192c;
-}
-
-.dash-nav-locked {
-  font-family: 'DynaPuff', cursive;
-  font-size: 14px;
-  font-weight: 700;
-  color: #94a3b8;
-  opacity: 0.42;
-  padding: 8px 16px;
-  border-radius: 9999px;
-  white-space: nowrap;
-  cursor: not-allowed;
-  pointer-events: none;
-  user-select: none;
-}
-
 @media (max-width: 520px) {
   .dash-ribbon-btn img {
     height: 48px;
-  }
-  .dash-float-nav {
-    bottom: 14px;
-    padding: 5px;
-    gap: 4px;
-  }
-  .dash-float-nav a,
-  .dash-nav-locked {
-    font-size: 12.5px;
-    padding: 7px 12px;
   }
 }
