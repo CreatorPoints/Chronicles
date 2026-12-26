@@ -73,59 +73,6 @@ body.is-authenticated .shop-main {
   gap: 16px;
 }
 
-.shop-hero {
-  background: rgba(0, 0, 0, 0.74);
-  border: 1.5px solid rgba(255, 235, 59, 0.28);
-  border-radius: 20px;
-  padding: 24px 28px;
-  box-shadow: var(--hc-shadow-card, 0 8px 32px rgba(0, 0, 0, 0.45));
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-}
-
-.shop-hero-text h1 {
-  font-family: 'DynaPuff', cursive;
-  font-size: clamp(28px, 4vw, 44px);
-  color: #ffeb3b;
-  margin-bottom: 6px;
-}
-
-.shop-hero-text p {
-  font-size: 16px;
-  color: #e2e8f0;
-}
-
-.shop-balance-card {
-  background: rgba(11, 25, 44, 0.84);
-  border: 1.5px solid rgba(255, 235, 59, 0.45);
-  border-radius: 16px;
-  padding: 14px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 200px;
-}
-
-.shop-balance-label {
-  font-family: 'Gaegu', cursive;
-  font-size: 16px;
-  color: #cbd5e1;
-}
-
-.shop-balance-value {
-  font-family: 'DynaPuff', cursive;
-  font-size: 24px;
-  color: #ffeb3b;
-}
-
-.shop-balance-sub {
-  font-size: 13px;
-  color: #cbd5e1;
-}
-
 .shop-banner {
   padding: 12px 16px;
   border-radius: 14px;
@@ -478,43 +425,6 @@ body.is-authenticated .shop-main {
   padding: 10px 14px;
 }
 
-.chronicles-shop-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
-  gap: 18px;
-}
-
-.chronicles-shop-card {
-  background: rgba(11, 25, 44, 0.92);
-  border: 1.5px solid rgba(255, 235, 59, 0.28);
-  border-radius: 20px;
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(255, 235, 59, 0.04);
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.chronicles-shop-card.is-selectable {
-  cursor: pointer;
-}
-
-.chronicles-shop-card:hover,
-.chronicles-shop-card:focus-visible {
-  transform: translateY(-3px);
-  border-color: #ffeb3b;
-  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.65), 0 0 14px rgba(255, 235, 59, 0.28);
-  outline: none;
-}
-
-.chronicles-shop-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
 .chronicles-shop-cat {
   font-family: 'Gaegu', cursive;
   font-size: 14px;
@@ -544,46 +454,11 @@ body.is-authenticated .shop-main {
   border-color: rgba(255, 255, 255, 0.18);
 }
 
-.chronicles-shop-media {
-  height: 148px;
-  background: rgba(0, 0, 0, 0.28);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
-  padding: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .chronicles-shop-img {
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
-}
-
-.chronicles-shop-body {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  flex: 1;
-}
-
-.chronicles-shop-title {
-  margin: 0;
-  font-family: 'DynaPuff', cursive;
-  font-size: 19px;
-  font-weight: 700;
-  line-height: 1.25;
-  color: #ffeb3b;
-}
-
-.chronicles-shop-desc {
-  margin: 0;
-  font-family: 'Sniglet', cursive;
-  font-size: 14.5px;
-  line-height: 1.45;
-  color: #e2e8f0;
 }
 
 .chronicles-shop-usd {
@@ -592,12 +467,6 @@ body.is-authenticated .shop-main {
   font-family: 'Gaegu', cursive;
   font-size: 15px;
   color: rgba(255, 255, 255, 0.65);
-}
-
-.chronicles-shop-footer {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
 
 .chronicles-shop-btn {
@@ -623,45 +492,6 @@ body.is-authenticated .shop-main {
   border-color: rgba(255, 255, 255, 0.16);
   color: #94a3b8;
   cursor: not-allowed;
-}
-
-.shop-orders-section {
-  background: rgba(0, 0, 0, 0.56);
-  border: 1.5px solid rgba(255, 255, 255, 0.14);
-  border-radius: 20px;
-  padding: 22px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.shop-orders-section h2 {
-  font-family: 'Gaegu', cursive;
-  font-size: 30px;
-  color: #ffeb3b;
-}
-
-.shop-orders-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.shop-order-row {
-  background: rgba(11, 25, 44, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 14px;
-  padding: 12px 16px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.shop-order-meta {
-  font-size: 14px;
-  color: #cbd5e1;
 }
 
 .shop-empty-note {

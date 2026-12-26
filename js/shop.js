@@ -47,8 +47,7 @@ const ITEMS_PER_PAGE = 8;
 let shopState = {
   framesBalance: 0,
   yswsEligible: false,
-  items: [],
-  orders: []
+  items: []
 };
 let selectedOrderItem = null;
 let selectedVariantId = '';
@@ -352,8 +351,7 @@ async function loadShop() {
     shopState = {
       framesBalance: Number(data.framesBalance || 0),
       yswsEligible: Boolean(data.yswsEligible),
-      items: Array.isArray(data.items) ? data.items : [],
-      orders: Array.isArray(data.orders) ? data.orders : []
+      items: Array.isArray(data.items) ? data.items : []
     };
     if (shopCounterBalanceValue) {
       shopCounterBalanceValue.textContent = String(shopState.framesBalance);
