@@ -102,8 +102,6 @@ async function renderDashboardTab() {
     }
     grid.appendChild(makeStat('Approved Hours', `${Number(stats.approvedHours || 0)}h`));
     grid.appendChild(makeStat('Awaiting Review', `${Number(stats.awaitingReviewHours || 0)}h`));
-    grid.appendChild(makeStat('Kairos', me.kairosLinked ? 'Linked' : 'Not linked'));
-    grid.appendChild(makeStat('Hackatime', me.hackatimeConnected ? 'Connected' : 'Not connected'));
     scrollBodyContent.appendChild(grid);
   } catch {
     setLoading('Could not load dashboard.');
