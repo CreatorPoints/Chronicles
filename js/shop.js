@@ -1,5 +1,4 @@
 const logoutBtn = document.getElementById('logoutBtn');
-const shopBalanceValue = document.getElementById('shopBalanceValue');
 const shopStatusBanner = document.getElementById('shopStatusBanner');
 const shopSearchInput = document.getElementById('shopSearchInput');
 const shopCategorySelect = document.getElementById('shopCategorySelect');
@@ -12,7 +11,6 @@ const shopCounterBalanceValue = document.getElementById('shopCounterBalanceValue
 const shopPagePrev = document.getElementById('shopPagePrev');
 const shopPageNext = document.getElementById('shopPageNext');
 const shopPageLabel = document.getElementById('shopPageLabel');
-const shopOrdersList = document.getElementById('shopOrdersList');
 
 const orderModal = document.getElementById('orderModal');
 const orderModalCategory = document.getElementById('orderModalCategory');
@@ -244,45 +242,6 @@ function renderCatalog() {
   }
 }
 
-function renderOrders() {
-  shopOrdersList.replaceChildren();
-  if (!shopState.orders.length) {
-    const empty = document.createElement('p');
-    empty.className = 'shop-empty-note';
-    empty.textContent = 'No orders placed yet.';
-    shopOrdersList.appendChild(empty);
-    return;
-  }
-
-  for (const order of shopState.orders) {
-    const row = document.createElement('div');
-    row.className = 'shop-order-row';
-
-    const left = document.createElement('div');
-    const title = document.createElement('strong');
-    title.textContent = `${order.item_name} × ${order.quantity}`;
-    const meta = document.createElement('div');
-    meta.className = 'shop-order-meta';
-    meta.textContent = `${CATEGORY_LABELS[order.category] || order.category} · ${order.frames_cost} Frames · ${order.created_at}`;
-    left.appendChild(title);
-    left.appendChild(meta);
-    if (order.admin_notes) {
-      const notes = document.createElement('div');
-      notes.className = 'shop-order-meta';
-      notes.textContent = `Note: ${order.admin_notes}`;
-      left.appendChild(notes);
-    }
-
-    const statusBadge = document.createElement('span');
-    statusBadge.className = 'chronicles-shop-cat';
-    statusBadge.textContent = order.status;
-
-    row.appendChild(left);
-    row.appendChild(statusBadge);
-    shopOrdersList.appendChild(row);
-  }
-}
-
 function openOrderModal(item) {
   selectedOrderItem = item;
   orderQuantityInput.value = '1';
@@ -396,7 +355,6 @@ async function loadShop() {
       items: Array.isArray(data.items) ? data.items : [],
       orders: Array.isArray(data.orders) ? data.orders : []
     };
-    shopBalanceValue.textContent = `${shopState.framesBalance} Frames`;
     if (shopCounterBalanceValue) {
       shopCounterBalanceValue.textContent = String(shopState.framesBalance);
     }
@@ -413,7 +371,6 @@ async function loadShop() {
     }
 
     renderCatalog();
-    renderOrders();
   } finally {
     shopLoadInFlight = false;
     if (shopReloadQueued) {

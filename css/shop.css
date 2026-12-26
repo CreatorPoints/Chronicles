@@ -67,10 +67,10 @@ body.is-authenticated .shop-main {
 .shop-main {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 102px 24px 108px;
+  padding: 68px 20px 88px;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 16px;
 }
 
 .shop-hero {
