@@ -31,22 +31,22 @@
 
 .world-orpheus {
   width: clamp(120px, 14vw, 210px);
-  aspect-ratio: 309 / 351;
+  aspect-ratio: 314 / 377;
   transition: transform 0s linear;
 }
 
 .world-orpheus-sprite {
   width: 100%;
   height: 100%;
-  background-image: url('/assets/orpheus-walk.png');
+  background-image: url('/assets/orpheus-walk.png?v=2');
   background-repeat: no-repeat;
-  background-size: 1000% 100%;
+  background-size: 1400% 100%;
   background-position: 0% 0;
   transform-origin: center center;
 }
 
 .world-orpheus.is-walking .world-orpheus-sprite {
-  animation: orpheusWalk 0.85s steps(10) infinite;
+  animation: orpheusWalk 1.1s steps(14) infinite;
 }
 
 body.is-page-hidden .world-orpheus.is-walking .world-orpheus-sprite {
@@ -58,7 +58,7 @@ body.is-page-hidden .world-orpheus.is-walking .world-orpheus-sprite {
     background-position: 0% 0;
   }
   to {
-    background-position: 111.1111% 0;
+    background-position: 107.6923% 0;
   }
 }
 
