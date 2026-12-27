@@ -413,7 +413,8 @@ async function verifySession() {
       window.location.replace('/auth/login');
       return;
     }
-    if (isOrganiserSession(data)) {
+    const forceParticipantView = new URLSearchParams(window.location.search).get('view') === 'participant';
+    if (isOrganiserSession(data) && !forceParticipantView) {
       await showOrganiserWorld(data);
       return;
     }
