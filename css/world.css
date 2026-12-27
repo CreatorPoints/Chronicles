@@ -23,6 +23,31 @@
   background-size: cover;
 }
 
+.world-layer-actor {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 0 0 8vh 14vw;
+}
+
+.world-orpheus {
+  width: clamp(120px, 14vw, 210px);
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.38));
+  transform-origin: center bottom;
+  animation: orpheusIdle 3.2s ease-in-out infinite;
+}
+
+@keyframes orpheusIdle {
+  0%, 100% {
+    transform: translateY(0) scaleY(1);
+  }
+  50% {
+    transform: translateY(-3px) scaleY(1.018);
+  }
+}
+
 .world-vignette {
   position: absolute;
   inset: 0;
@@ -39,8 +64,10 @@ body.is-organiser .dash-ribbon-btn {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .world-layer {
+  .world-layer,
+  .world-orpheus {
     transform: none;
     will-change: auto;
+    animation: none;
   }
 }
