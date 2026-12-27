@@ -1,7 +1,7 @@
 const WORLD_AUDIO_SOURCES = [
-  { url: '/assets/audio/seashore.mp3', x: 300, radius: 2600, maxGain: 0.72 },
-  { url: '/assets/audio/gulls.mp3', x: 900, radius: 2400, maxGain: 0.36 },
-  { url: '/assets/audio/forest.mp3', x: 4200, radius: 3600, maxGain: 0.62 }
+  { url: '/assets/audio/seashore.mp3', xStart: 0, xEnd: 750, fade: 900, maxGain: 0.72 },
+  { url: '/assets/audio/gulls.mp3', xStart: 350, xEnd: 1150, fade: 850, maxGain: 0.36 },
+  { url: '/assets/audio/forest.mp3', xStart: 2100, xEnd: 6800, fade: 850, maxGain: 0.62 }
 ];
 
 function createWorldAudioController() {
@@ -24,11 +24,22 @@ function createWorldAudioController() {
     if (!ctx || !nodes.length) return;
     const now = ctx.currentTime;
     for (const item of nodes) {
-      const dx = item.x - playerX;
-      const absDx = Math.abs(dx);
-      const t = Math.max(0, 1 - absDx / item.radius);
-      const targetGain = t * t * item.maxGain;
-      const targetPan = Math.max(-1, Math.min(1, dx / 1100));
+      let targetGain = 0;
+      let targetPan = 0;
+      if (playerX >= item.xStart && playerX <= item.xEnd) {
+        targetGain = item.maxGain;
+        targetPan = 0;
+      } else if (playerX < item.xStart) {
+        const dist = item.xStart - playerX;
+        const t = Math.max(0, 1 - dist / item.fade);
+        targetGain = t * t * item.maxGain;
+        targetPan = Math.min(1, dist / Math.max(1, item.fade * 0.75));
+      } else {
+        const dist = playerX - item.xEnd;
+        const t = Math.max(0, 1 - dist / item.fade);
+        targetGain = t * t * item.maxGain;
+        targetPan = -Math.min(1, dist / Math.max(1, item.fade * 0.75));
+      }
       item.gain.gain.setTargetAtTime(targetGain, now, 0.14);
       item.pan.pan.setTargetAtTime(targetPan, now, 0.14);
     }
