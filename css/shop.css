@@ -64,6 +64,32 @@ body.is-authenticated .shop-main {
   text-underline-offset: 4px;
 }
 
+.shop-back-btn {
+  position: fixed;
+  top: 72px;
+  left: 24px;
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(11, 25, 44, 0.94);
+  border: 2px solid #ffeb3b;
+  color: #ffeb3b;
+  font-family: 'DynaPuff', cursive;
+  font-size: 15px;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+
+.shop-back-btn:hover {
+  background: #ffeb3b;
+  color: #0b192c;
+  transform: translateX(-2px);
+}
+
 .shop-main {
   max-width: 1120px;
   margin: 0 auto;
