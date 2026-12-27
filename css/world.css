@@ -54,6 +54,14 @@
   transition: width 0.2s ease;
 }
 
+.world-loader-tip {
+  font-family: 'Gaegu', cursive;
+  font-size: 17px;
+  font-weight: 700;
+  color: rgba(248, 250, 252, 0.72);
+  line-height: 1.35;
+}
+
 .world-scene {
   position: fixed;
   inset: 0;
