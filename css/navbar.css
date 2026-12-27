@@ -354,6 +354,18 @@ body.is-authenticated .dash-ribbon-btn {
   background: rgba(255, 215, 64, 0.35);
 }
 
+.scroll-menu-tab:disabled,
+.scroll-menu-tab.is-disabled {
+  opacity: 0.38;
+  filter: grayscale(1);
+  cursor: not-allowed;
+}
+
+.scroll-menu-tab:disabled:hover,
+.scroll-menu-tab.is-disabled:hover {
+  background: transparent;
+}
+
 .scroll-menu-tab-icon {
   height: clamp(24px, 4.2vw, 44px);
   width: auto;

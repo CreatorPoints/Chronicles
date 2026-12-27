@@ -87,6 +87,19 @@
       ]
     },
     {
+      "source": "/beta-world",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-cache, no-store, must-revalidate"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
       "source": "/dashboard",
       "headers": [
         {
@@ -220,6 +233,10 @@
     {
       "source": "/world",
       "destination": "/world.html"
+    },
+    {
+      "source": "/beta-world",
+      "destination": "/beta-world.html"
     },
     {
       "source": "/shop",

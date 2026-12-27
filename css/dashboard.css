@@ -177,6 +177,27 @@ body.is-authenticated.is-intro-active .dash-ribbon-btn {
   text-transform: lowercase;
 }
 
+.dash-beta-btn {
+  align-self: center;
+  margin-top: 10px;
+  padding: 12px 26px;
+  border-radius: 9999px;
+  background: #ffeb3b;
+  color: #0b192c;
+  font-family: 'DynaPuff', cursive;
+  font-size: 16px;
+  text-decoration: none;
+  border: 2px solid #ffeb3b;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dash-beta-btn:hover,
+.dash-beta-btn:focus-visible {
+  background: transparent;
+  color: #ffeb3b;
+  outline: none;
+}
+
 .desk-main {
   max-width: 1120px;
   margin: 0 auto;

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chronicles &mdash; Beta World</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#ffeb3b">
+    <link rel="icon" href="/assets/hackclub-flag.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/fonts.css">
+    <link rel="stylesheet" href="/css/hc-tokens.css">
+    <link rel="stylesheet" href="/css/navbar.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/world.css">
+  </head>
+  <body data-beta-world="true">
+    <div class="world-loader hidden" id="worldLoader" role="status" aria-live="polite">
+      <div class="world-loader-card">
+        <img src="/assets/chronicles-logo.png" alt="Chronicles" class="world-loader-logo">
+        <p class="world-loader-status" id="worldLoaderStatus">Preparing the world...</p>
+        <div class="world-loader-bar" aria-hidden="true">
+          <div class="world-loader-fill" id="worldLoaderFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="world-scene hidden" id="worldScene" aria-hidden="true">
+      <img src="/assets/world/bg-static/sky.webp" alt="" class="world-pano-layer" data-speed="0.10" decoding="async">
+      <img src="/assets/world/bg-static/cloud.webp" alt="" class="world-pano-layer" data-speed="0.22" decoding="async">
+      <img src="/assets/world/bg-static/sea.webp" alt="" class="world-pano-layer" data-speed="0.45" decoding="async">
+      <img src="/assets/world/bg-static/layer-3.webp" alt="" class="world-pano-layer" data-speed="0.62" decoding="async">
+      <img src="/assets/world/bg-static/layer-2.webp?v=2" alt="" class="world-pano-layer" data-speed="0.71" decoding="async">
+      <img src="/assets/world/bg-static/layer-1.webp" alt="" class="world-pano-layer" data-speed="0.82" decoding="async">
+      <img src="/assets/world/bg-static/layer-0.webp?v=2" alt="" class="world-pano-layer" data-speed="0.91" decoding="async">
+      <img src="/assets/world/bg-static/land.webp" alt="" class="world-pano-layer" data-speed="1.00" decoding="async">
+      <div class="world-actor-track" data-speed="1.00">
+        <div class="world-orpheus" role="img" aria-label="Orpheus walking">
+          <div class="world-orpheus-sprite"></div>
+        </div>
+      </div>
+    </div>
+
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <img src="/assets/chronicles-logo.png" alt="Chronicles" class="brand-logo">
+        <span class="brand-separator" aria-hidden="true">|</span>
+        <a href="https://hackclub.com/" target="_blank" rel="noopener noreferrer" class="hackclub-link" aria-label="Hack Club">
+          <img src="/assets/hackclub-flag.svg" alt="Hack Club" class="hackclub-flag">
+        </a>
+      </div>
+      <div class="top-bar-right">
+        <nav class="top-bar-nav" aria-label="Program and legal links">
+          <a href="https://forms.hackclub.com/bounty" target="_blank" rel="noopener noreferrer">Fulfillment Bounty</a>
+          <span class="top-nav-sep" aria-hidden="true">|</span>
+          <a href="https://hackclub.com/privacy-and-terms#hack-club-standard-terms-and-conditions" target="_blank" rel="noopener noreferrer">Terms</a>
+          <span class="top-nav-sep" aria-hidden="true">|</span>
+          <a href="https://hackclub.com/privacy-and-terms#hack-club-privacy-notice" target="_blank" rel="noopener noreferrer">Privacy</a>
+          <span class="top-nav-sep" aria-hidden="true">|</span>
+          <a href="https://github.com/hackclub/hackclub/blob/main/CODE_OF_CONDUCT.md" target="_blank" rel="noopener noreferrer">Code of Conduct</a>
+        </nav>
+        <button type="button" class="nav-pill-btn" id="worldAudioToggle" aria-pressed="true">Sound: On</button>
+        <button type="button" class="nav-pill-btn" id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <section class="dialogue-box hidden" id="storyDialogue" role="dialog" aria-hidden="true" aria-label="Village Storyteller dialogue" tabindex="0">
+      <div class="dialogue-speaker" id="dialogueSpeaker"></div>
+      <p class="dialogue-text" id="dialogueText" aria-live="polite"></p>
+      <form class="dialogue-name-form hidden" id="dialogueNameForm" novalidate>
+        <input type="text" class="dialogue-name-input" id="dialogueNameInput" maxlength="64" autocomplete="nickname" aria-label="Display name">
+        <button type="submit" class="dialogue-option-btn dialogue-name-submit" id="dialogueNameSubmit">Save</button>
+        <span class="dialogue-name-error hidden" id="dialogueNameError" role="alert"></span>
+      </form>
+      <span class="dialogue-caret" aria-hidden="true">&#9662;</span>
+    </section>
+
+    <button type="button" class="dash-ribbon-btn hidden" id="dashFloatNav" aria-hidden="true" aria-label="Open navigation scroll">
+      <img src="/assets/tabs/ribbon.png" alt="">
+    </button>
+
+    <script src="/js/dialogue.js" defer></script>
+    <script src="/js/world-audio.js" defer></script>
+    <script src="/js/beta-world.js" defer></script>
+    <script src="/js/scroll-menu.js" defer></script>
+    <script src="/js/landscape-guard.js" defer></script>
+    <script src="/js/telemetry.js" defer></script>
+    <script defer src="/_vercel/insights/script.js"></script>
+    <script defer src="/_vercel/speed-insights/script.js"></script>
+  </body>
+</html>

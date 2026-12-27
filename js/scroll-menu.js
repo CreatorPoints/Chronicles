@@ -1,4 +1,6 @@
 const ribbonBtn = document.getElementById('dashFloatNav');
+const IS_BETA_WORLD = document.body?.dataset?.betaWorld === 'true';
+const BETA_DISABLED_TABS = new Set(['projects', 'shop', 'review']);
 
 const SCROLL_TABS = [
   { id: 'dashboard', label: 'Dashboard', href: '/world', icon: '/assets/tabs/tab-dashboard.png' },
@@ -600,7 +602,7 @@ async function renderSettingsTab() {
       try {
         localStorage.removeItem('chronicles_intro_seen');
       } catch {}
-      window.location.href = '/world';
+      window.location.href = IS_BETA_WORLD ? '/beta-world' : '/world';
     });
     actions.appendChild(replayBtn);
 
@@ -630,6 +632,9 @@ async function renderSettingsTab() {
 }
 
 function selectScrollTab(tabId) {
+  if (IS_BETA_WORLD && BETA_DISABLED_TABS.has(tabId)) {
+    return;
+  }
   if (tabId === 'shop') {
     closeScrollMenu();
     if (!window.location.pathname.toLowerCase().startsWith('/shop')) {
@@ -697,7 +702,12 @@ function buildScrollMenu() {
     btn.type = 'button';
     btn.className = 'scroll-menu-tab';
     btn.dataset.tabId = tab.id;
-    if (tab.id === currentScrollTab) {
+    const isDisabled = IS_BETA_WORLD && BETA_DISABLED_TABS.has(tab.id);
+    if (isDisabled) {
+      btn.disabled = true;
+      btn.classList.add('is-disabled');
+      btn.setAttribute('aria-disabled', 'true');
+    } else if (tab.id === currentScrollTab) {
       btn.setAttribute('aria-current', 'page');
     }
 
@@ -763,7 +773,7 @@ function toggleScrollMenu() {
     if (ribbonBtn) {
       ribbonBtn.setAttribute('aria-expanded', 'true');
     }
-    const openTab = currentScrollTab === 'shop' ? 'dashboard' : currentScrollTab;
+    const openTab = (currentScrollTab === 'shop' || (IS_BETA_WORLD && BETA_DISABLED_TABS.has(currentScrollTab))) ? 'dashboard' : currentScrollTab;
     selectScrollTab(openTab);
   } else {
     closeScrollMenu();
@@ -784,7 +794,7 @@ document.addEventListener('keydown', (event) => {
 
 const initialParams = new URLSearchParams(window.location.search);
 const requestedScrollTab = initialParams.get('scroll');
-if (requestedScrollTab && ['dashboard', 'projects', 'review', 'settings'].includes(requestedScrollTab)) {
+if (requestedScrollTab && ['dashboard', 'projects', 'review', 'settings'].includes(requestedScrollTab) && !(IS_BETA_WORLD && BETA_DISABLED_TABS.has(requestedScrollTab))) {
   currentScrollTab = requestedScrollTab;
   try {
     window.history.replaceState({}, '', window.location.pathname);
