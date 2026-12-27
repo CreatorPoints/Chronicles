@@ -99,11 +99,13 @@ function isOrganiserSession(data) {
 
 function initOrpheusWander() {
   const orpheus = worldScene ? worldScene.querySelector('.world-orpheus') : null;
-  if (!orpheus) return;
+  const sprite = orpheus ? orpheus.querySelector('.world-orpheus-sprite') : null;
+  if (!orpheus || !sprite) return;
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let currentX = Math.round((window.innerWidth || 1000) * 0.14);
   let facing = 1;
-  orpheus.style.transform = `translate3d(${currentX}px, 0, 0) scaleX(${facing})`;
+  orpheus.style.transform = `translate3d(${currentX}px, 0, 0)`;
+  sprite.style.transform = `scaleX(${facing})`;
   if (reducedMotion) return;
 
   const scheduleNextWalk = (delayMs) => {
@@ -126,9 +128,10 @@ function initOrpheusWander() {
       const speedPxPerSec = 95;
       const durationMs = Math.max(600, Math.round((distance / speedPxPerSec) * 1000));
 
+      sprite.style.transform = `scaleX(${facing})`;
       orpheus.classList.add('is-walking');
       orpheus.style.transition = `transform ${durationMs}ms linear`;
-      orpheus.style.transform = `translate3d(${targetX}px, 0, 0) scaleX(${facing})`;
+      orpheus.style.transform = `translate3d(${targetX}px, 0, 0)`;
       currentX = targetX;
 
       window.setTimeout(() => {

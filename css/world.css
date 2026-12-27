@@ -32,19 +32,24 @@
 .world-orpheus {
   width: clamp(120px, 14vw, 210px);
   aspect-ratio: 309 / 351;
+  transition: transform 0s linear;
+}
+
+.world-orpheus-sprite {
+  width: 100%;
+  height: 100%;
   background-image: url('/assets/orpheus-walk.png');
   background-repeat: no-repeat;
   background-size: 1000% 100%;
   background-position: 0% 0;
-  transform-origin: center bottom;
-  transition: transform 0s linear;
+  transform-origin: center center;
 }
 
-.world-orpheus.is-walking {
+.world-orpheus.is-walking .world-orpheus-sprite {
   animation: orpheusWalk 0.85s steps(10) infinite;
 }
 
-body.is-page-hidden .world-orpheus.is-walking {
+body.is-page-hidden .world-orpheus.is-walking .world-orpheus-sprite {
   animation-play-state: paused;
 }
 
