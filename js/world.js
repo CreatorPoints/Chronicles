@@ -12,6 +12,11 @@ const countdownSeconds = document.getElementById('countdownSeconds');
 
 const LAUNCH_UTC_MS = Date.UTC(2027, 2, 23, 18, 30, 0);
 const ORGANISER_SLACK_IDS = new Set(['U0BQFSHAV9T', 'U06LWHNLL3B', 'U081SNW7JUA']);
+const WORLD_W = 9600;
+const WORLD_H = 1080;
+const MASK_SCALE = 16;
+const MASK_W = Math.floor(WORLD_W / MASK_SCALE);
+const MASK_H = Math.floor(WORLD_H / MASK_SCALE);
 
 const WORLD_ASSETS = [
   { url: '/assets/world/bg-static/sky.webp', label: 'Painting the sky...' },
@@ -72,71 +77,212 @@ function loadImageAsset(url) {
     img.decoding = 'async';
     img.onload = () => {
       if (typeof img.decode === 'function') {
-        img.decode().catch(() => {}).finally(resolve);
+        img.decode().catch(() => {}).finally(() => resolve(img));
       } else {
-        resolve();
+        resolve(img);
       }
     };
-    img.onerror = resolve;
+    img.onerror = () => resolve(null);
     img.src = url;
   });
 }
 
+function buildWalkableMask(landImg) {
+  if (!landImg) return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = MASK_W;
+  canvas.height = MASK_H;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return null;
+  ctx.drawImage(landImg, 0, 0, MASK_W, MASK_H);
+  const { data } = ctx.getImageData(0, 0, MASK_W, MASK_H);
+  const mask = new Uint8Array(MASK_W * MASK_H);
+  for (let i = 0; i < MASK_W * MASK_H; i += 1) {
+    const r = data[i * 4];
+    const g = data[i * 4 + 1];
+    const b = data[i * 4 + 2];
+    const a = data[i * 4 + 3];
+    if (a < 180) {
+      mask[i] = 0;
+      continue;
+    }
+    const isPondWater = b > 130 && b > r + 40 && g > r + 30;
+    mask[i] = isPondWater ? 0 : 1;
+  }
+  return mask;
+}
+
 async function preloadWorldAssets() {
   const total = WORLD_ASSETS.length;
+  let landImg = null;
   for (let i = 0; i < total; i += 1) {
     const asset = WORLD_ASSETS[i];
     setLoaderProgress(asset.label, i / total);
-    await loadImageAsset(asset.url);
+    const loaded = await loadImageAsset(asset.url);
+    if (asset.url.includes('land.webp')) {
+      landImg = loaded;
+    }
     setLoaderProgress(asset.label, (i + 1) / total);
   }
+  setLoaderProgress('Building terrain collision...', 0.98);
+  const walkableMask = buildWalkableMask(landImg);
   setLoaderProgress('Welcome to Chronicles!', 1);
+  return { walkableMask };
 }
 
-function initParallaxCamera() {
+function initWorldController(walkableMask) {
   if (!worldScene) return;
   const layers = Array.from(worldScene.querySelectorAll('[data-speed]'));
-  if (!layers.length) return;
+  const orpheus = worldScene.querySelector('.world-orpheus');
+  const sprite = orpheus ? orpheus.querySelector('.world-orpheus-sprite') : null;
+  if (!layers.length || !orpheus || !sprite) return;
 
-  let targetCamX = 0;
-  let currentCamX = 0;
-  let rafId = null;
+  const isTyping = (target) => {
+    const tag = target?.tagName?.toLowerCase();
+    return tag === 'input' || tag === 'textarea' || tag === 'select';
+  };
+
+  const getScale = () => (window.innerHeight || WORLD_H) / WORLD_H;
 
   const getMaxCamX = () => {
-    const vh = window.innerHeight || 1080;
+    const vh = window.innerHeight || WORLD_H;
     const vw = window.innerWidth || 1920;
-    const worldWidth = vh * (9600 / 1080);
-    return Math.max(0, worldWidth - vw);
+    return Math.max(0, vh * (WORLD_W / WORLD_H) - vw);
   };
 
   const clampCam = (val) => Math.max(0, Math.min(getMaxCamX(), val));
 
-  const renderLayers = () => {
+  const isWalkable = (wx, wy) => {
+    if (wx < 300 || wx > WORLD_W - 60 || wy < 745 || wy > WORLD_H - 12) {
+      return false;
+    }
+    if (!walkableMask) return true;
+    const mx = Math.floor(wx / MASK_SCALE);
+    const my = Math.floor(wy / MASK_SCALE);
+    if (mx < 0 || mx >= MASK_W || my < 0 || my >= MASK_H) {
+      return false;
+    }
+    return walkableMask[my * MASK_W + mx] === 1;
+  };
+
+  const keys = new Set();
+  let playerX = 1280;
+  let playerY = 920;
+  let facing = 1;
+  let isWalking = false;
+
+  if (!isWalkable(playerX, playerY)) {
+    playerX = 1400;
+    playerY = 940;
+  }
+
+  let targetCamX = clampCam(playerX * getScale() - (window.innerWidth || 1280) * 0.5);
+  let currentCamX = targetCamX;
+  let manualPan = false;
+  let rafId = null;
+  let lastTs = 0;
+
+  const render = () => {
+    const scale = getScale();
     for (const layer of layers) {
       const speed = Number(layer.dataset.speed || 1);
       const offsetX = -(currentCamX * speed);
       layer.style.transform = `translate3d(${offsetX.toFixed(1)}px, 0, 0)`;
     }
+    const spriteW = orpheus.offsetWidth || 140;
+    const spriteH = orpheus.offsetHeight || 168;
+    const screenX = playerX * scale - spriteW / 2;
+    const screenY = playerY * scale - spriteH;
+    orpheus.style.transform = `translate3d(${screenX.toFixed(1)}px, ${screenY.toFixed(1)}px, 0)`;
+    sprite.style.transform = `scaleX(${facing})`;
+    orpheus.classList.toggle('is-walking', isWalking);
   };
 
-  const tick = () => {
-    currentCamX += (targetCamX - currentCamX) * 0.16;
-    if (Math.abs(targetCamX - currentCamX) < 0.4) {
-      currentCamX = targetCamX;
-      renderLayers();
-      rafId = null;
-      return;
+  const tick = (ts) => {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    let dx = 0;
+    let dy = 0;
+    if (keys.has('KeyA') || keys.has('ArrowLeft')) dx -= 1;
+    if (keys.has('KeyD') || keys.has('ArrowRight')) dx += 1;
+    if (keys.has('KeyW') || keys.has('ArrowUp')) dy -= 1;
+    if (keys.has('KeyS') || keys.has('ArrowDown')) dy += 1;
+
+    const moving = dx !== 0 || dy !== 0;
+    if (moving) {
+      manualPan = false;
+      const len = Math.hypot(dx, dy);
+      dx /= len;
+      dy /= len;
+      if (dx < 0) facing = -1;
+      else if (dx > 0) facing = 1;
+
+      const speedX = 360;
+      const speedY = 230;
+      const nextX = playerX + dx * speedX * dt;
+      const nextY = playerY + dy * speedY * dt;
+
+      if (isWalkable(nextX, playerY)) {
+        playerX = nextX;
+      }
+      if (isWalkable(playerX, nextY)) {
+        playerY = nextY;
+      }
     }
-    renderLayers();
-    rafId = window.requestAnimationFrame(tick);
+    isWalking = moving;
+
+    if (!manualPan) {
+      const vw = window.innerWidth || 1280;
+      targetCamX = clampCam(playerX * getScale() - vw * 0.5);
+    }
+
+    currentCamX += (targetCamX - currentCamX) * 0.16;
+    const camSettled = Math.abs(targetCamX - currentCamX) < 0.4;
+    if (camSettled) {
+      currentCamX = targetCamX;
+    }
+
+    render();
+
+    if (moving || !camSettled) {
+      rafId = window.requestAnimationFrame(tick);
+    } else {
+      lastTs = 0;
+      rafId = null;
+    }
   };
 
-  const moveCameraBy = (delta) => {
-    targetCamX = clampCam(targetCamX + delta);
+  const ensureLoop = () => {
     if (!rafId) {
+      lastTs = 0;
       rafId = window.requestAnimationFrame(tick);
     }
   };
+
+  const moveCameraBy = (delta) => {
+    manualPan = true;
+    targetCamX = clampCam(targetCamX + delta);
+    ensureLoop();
+  };
+
+  window.addEventListener('keydown', (event) => {
+    if (isTyping(event.target)) return;
+    if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) {
+      event.preventDefault();
+      keys.add(event.code);
+      ensureLoop();
+    }
+  });
+
+  window.addEventListener('keyup', (event) => {
+    keys.delete(event.code);
+  });
+
+  window.addEventListener('blur', () => {
+    keys.clear();
+  });
 
   worldScene.addEventListener('wheel', (event) => {
     const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
@@ -171,84 +317,20 @@ function initParallaxCamera() {
   window.addEventListener('pointerup', endDrag);
   window.addEventListener('pointercancel', endDrag);
 
-  window.addEventListener('keydown', (event) => {
-    const tag = event.target?.tagName?.toLowerCase();
-    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-    if (event.key === 'ArrowRight' || event.key === 'd' || event.key === 'D') {
-      moveCameraBy(180);
-    } else if (event.key === 'ArrowLeft' || event.key === 'a' || event.key === 'A') {
-      moveCameraBy(-180);
-    }
-  });
-
   window.addEventListener('resize', () => {
     targetCamX = clampCam(targetCamX);
     currentCamX = clampCam(currentCamX);
-    renderLayers();
+    render();
   }, { passive: true });
 
   document.addEventListener('visibilitychange', () => {
     document.body.classList.toggle('is-page-hidden', document.hidden);
+    if (document.hidden) {
+      keys.clear();
+    }
   });
 
-  renderLayers();
-}
-
-function initOrpheusWander() {
-  const orpheus = worldScene ? worldScene.querySelector('.world-orpheus') : null;
-  const sprite = orpheus ? orpheus.querySelector('.world-orpheus-sprite') : null;
-  if (!orpheus || !sprite) return;
-  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let currentX = 240;
-  let facing = 1;
-  orpheus.style.transform = `translate3d(${currentX}px, 0, 0)`;
-  sprite.style.transform = `scaleX(${facing})`;
-  if (reducedMotion) return;
-
-  const scheduleNextWalk = (delayMs) => {
-    window.setTimeout(() => {
-      if (document.hidden) {
-        scheduleNextWalk(1000);
-        return;
-      }
-      const vw = window.innerWidth || 1000;
-      const spriteW = orpheus.offsetWidth || 160;
-      const minX = 120;
-      const maxX = Math.max(minX + 120, Math.round(vw * 1.4 - spriteW));
-      let targetX = minX + Math.random() * (maxX - minX);
-      if (Math.abs(targetX - currentX) < 90) {
-        targetX = currentX < (minX + maxX) / 2 ? maxX : minX;
-      }
-      targetX = Math.round(targetX);
-      const distance = Math.abs(targetX - currentX);
-      const nextFacing = targetX >= currentX ? 1 : -1;
-      const needsTurn = nextFacing !== facing;
-      facing = nextFacing;
-      const speedPxPerSec = 95;
-      const durationMs = Math.max(600, Math.round((distance / speedPxPerSec) * 1000));
-
-      const beginWalk = () => {
-        orpheus.classList.add('is-walking');
-        orpheus.style.transition = `transform ${durationMs}ms linear`;
-        orpheus.style.transform = `translate3d(${targetX}px, 0, 0)`;
-        currentX = targetX;
-
-        window.setTimeout(() => {
-          orpheus.classList.remove('is-walking');
-          scheduleNextWalk(1200 + Math.random() * 2000);
-        }, durationMs);
-      };
-
-      if (needsTurn) {
-        sprite.style.transform = `scaleX(${facing})`;
-        window.setTimeout(beginWalk, 200);
-      } else {
-        beginWalk();
-      }
-    }, delayMs);
-  };
-
-  scheduleNextWalk(900);
+  render();
 }
 
 function isOrganiserSession(data) {
@@ -267,7 +349,7 @@ async function showOrganiserWorld(data) {
   }
   document.body.classList.add('is-authenticated');
 
-  await preloadWorldAssets();
+  const { walkableMask } = await preloadWorldAssets();
 
   if (worldScene) {
     worldScene.classList.remove('hidden');
@@ -277,8 +359,7 @@ async function showOrganiserWorld(data) {
     dashFloatNav.classList.remove('hidden');
     dashFloatNav.removeAttribute('aria-hidden');
   }
-  initParallaxCamera();
-  initOrpheusWander();
+  initWorldController(walkableMask);
 
   if (worldLoader) {
     worldLoader.classList.add('is-fading');

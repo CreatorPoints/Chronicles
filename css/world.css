@@ -89,17 +89,17 @@
   height: 100dvh;
   width: calc(100vh * 9600 / 1080);
   width: calc(100dvh * 9600 / 1080);
-  display: flex;
-  align-items: flex-end;
-  padding-bottom: 8vh;
   pointer-events: none;
   transform: translate3d(0, 0, 0);
 }
 
 .world-orpheus {
-  width: clamp(120px, 14vw, 210px);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: clamp(100px, 12vw, 180px);
   aspect-ratio: 314 / 377;
-  transition: transform 0s linear;
+  transform-origin: center bottom;
 }
 
 .world-orpheus-sprite {
