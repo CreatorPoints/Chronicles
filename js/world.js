@@ -227,6 +227,11 @@ function initWorldController(walkableMask) {
     if (keys.has('KeyD') || keys.has('ArrowRight')) dx += 1;
     if (keys.has('KeyW') || keys.has('ArrowUp')) dy -= 1;
     if (keys.has('KeyS') || keys.has('ArrowDown')) dy += 1;
+    const joy = window.worldJoystick ? window.worldJoystick.getVector() : { x: 0, y: 0 };
+    if (joy.x !== 0 || joy.y !== 0) {
+      dx += joy.x;
+      dy += joy.y;
+    }
 
     const moving = dx !== 0 || dy !== 0;
     if (moving) {
@@ -279,6 +284,10 @@ function initWorldController(walkableMask) {
     }
   };
 
+  if (window.worldJoystick && typeof window.worldJoystick.setChangeHandler === 'function') {
+    window.worldJoystick.setChangeHandler(ensureLoop);
+  }
+
   const moveCameraBy = (delta) => {
     manualPan = true;
     targetCamX = clampCam(targetCamX + delta);
@@ -314,6 +323,8 @@ function initWorldController(walkableMask) {
   let lastPointerX = 0;
 
   worldScene.addEventListener('pointerdown', (event) => {
+    if (window.worldJoystick && window.worldJoystick.isJoystickPointer(event.pointerId)) return;
+    if (event.pointerType === 'touch' && event.clientX <= window.innerWidth * 0.5) return;
     dragging = true;
     lastPointerX = event.clientX;
     worldScene.classList.add('is-dragging');
