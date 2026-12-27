@@ -165,12 +165,16 @@ function initWorldController(walkableMask) {
     return walkableMask[my * MASK_W + mx] === 1;
   };
 
-  const isWalkable = (wx, wy) => (
-    isCellWalkable(wx - 42, wy) &&
-    isCellWalkable(wx, wy) &&
-    isCellWalkable(wx + 42, wy) &&
-    isCellWalkable(wx, wy - 18)
-  );
+  const isWalkable = (wx, wy, dir = facing) => {
+    const footCenterX = wx + dir * 22;
+    return (
+      isCellWalkable(footCenterX - 64, wy) &&
+      isCellWalkable(footCenterX, wy) &&
+      isCellWalkable(footCenterX + 64, wy) &&
+      isCellWalkable(footCenterX - 64, wy - 20) &&
+      isCellWalkable(footCenterX + 64, wy - 20)
+    );
+  };
 
   const keys = new Set();
   let playerX = 1280;
