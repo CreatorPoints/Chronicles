@@ -444,7 +444,7 @@ async function verifySessionAndLoad() {
     const slackId = typeof data.user?.slack_id === 'string' ? data.user.slack_id.trim().toUpperCase() : '';
     const isOrganiser = data.role === 'admin' && ORGANISER_SLACK_IDS.has(slackId);
     if (!isOrganiser) {
-      window.location.replace('/dashboard');
+      window.location.replace('/world');
       return;
     }
     document.body.classList.add('is-authenticated');

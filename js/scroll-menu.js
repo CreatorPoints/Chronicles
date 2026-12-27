@@ -1,7 +1,7 @@
 const ribbonBtn = document.getElementById('dashFloatNav');
 
 const SCROLL_TABS = [
-  { id: 'dashboard', label: 'Dashboard', href: '/dashboard', icon: '/assets/tabs/tab-dashboard.png' },
+  { id: 'dashboard', label: 'Dashboard', href: '/world', icon: '/assets/tabs/tab-dashboard.png' },
   { id: 'projects', label: 'Projects', href: '/projects', icon: '/assets/tabs/tab-projects.png' },
   { id: 'shop', label: 'Shop', href: '/shop', icon: '/assets/tabs/tab-shop.png' },
   { id: 'simulations', label: 'Simulations', href: '/simulations', icon: '/assets/tabs/tab-simulations.png' },
@@ -346,7 +346,7 @@ async function renderSettingsTab() {
       try {
         localStorage.removeItem('chronicles_intro_seen');
       } catch {}
-      window.location.href = '/dashboard';
+      window.location.href = '/world';
     });
     actions.appendChild(replayBtn);
 
@@ -527,3 +527,29 @@ document.addEventListener('keydown', (event) => {
     closeScrollMenu();
   }
 });
+
+const initialParams = new URLSearchParams(window.location.search);
+const requestedScrollTab = initialParams.get('scroll');
+if (requestedScrollTab && ['dashboard', 'projects', 'simulations', 'settings'].includes(requestedScrollTab)) {
+  currentScrollTab = requestedScrollTab;
+  try {
+    window.history.replaceState({}, '', window.location.pathname);
+  } catch {}
+  const openWhenReady = () => {
+    if (ribbonBtn && !ribbonBtn.classList.contains('hidden')) {
+      toggleScrollMenu();
+      return;
+    }
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries += 1;
+      if (ribbonBtn && !ribbonBtn.classList.contains('hidden')) {
+        clearInterval(timer);
+        toggleScrollMenu();
+      } else if (tries > 20) {
+        clearInterval(timer);
+      }
+    }, 100);
+  };
+  openWhenReady();
+}

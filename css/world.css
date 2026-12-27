@@ -1,0 +1,46 @@
+.world-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: #0b192c;
+}
+
+.world-layer {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  will-change: transform;
+  transform: translate3d(0, 0, 0) scale(1.06);
+}
+
+.world-layer-base {
+  background-image: url('/assets/bg.webp');
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: cover;
+}
+
+.world-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, transparent 45%, rgba(5, 10, 18, 0.42) 100%);
+  pointer-events: none;
+}
+
+body.is-organiser::before {
+  display: none;
+}
+
+body.is-organiser .dash-ribbon-btn {
+  z-index: 120;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world-layer {
+    transform: none;
+    will-change: auto;
+  }
+}

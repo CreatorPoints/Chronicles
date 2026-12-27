@@ -3,7 +3,7 @@ const msgEl = document.getElementById('projectPresenceMsg');
 async function verifyProject() {
   const match = window.location.pathname.match(/^\/projects\/([a-f0-9]{16})\/?$/i);
   if (!match) {
-    window.location.replace('/dashboard');
+    window.location.replace('/world');
     return;
   }
   const uid = match[1].toLowerCase();
@@ -14,12 +14,12 @@ async function verifyProject() {
       return;
     }
     if (!res.ok) {
-      window.location.replace('/dashboard');
+      window.location.replace('/world');
       return;
     }
     const data = await res.json().catch(() => ({}));
     if (!data.exists) {
-      window.location.replace('/dashboard');
+      window.location.replace('/world');
       return;
     }
     document.body.classList.add('is-authenticated');
@@ -27,7 +27,7 @@ async function verifyProject() {
       msgEl.textContent = 'is present';
     }
   } catch {
-    window.location.replace('/dashboard');
+    window.location.replace('/world');
   }
 }
 

@@ -74,6 +74,19 @@
       ]
     },
     {
+      "source": "/world",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-cache, no-store, must-revalidate"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
       "source": "/dashboard",
       "headers": [
         {
@@ -172,13 +185,33 @@
   ],
   "redirects": [
     {
+      "source": "/dashboard",
+      "destination": "/world",
+      "permanent": false
+    },
+    {
+      "source": "/dashboard.html",
+      "destination": "/world",
+      "permanent": false
+    },
+    {
       "source": "/projects",
-      "destination": "/dashboard",
+      "destination": "/world?scroll=projects",
       "permanent": false
     },
     {
       "source": "/projects.html",
-      "destination": "/dashboard",
+      "destination": "/world?scroll=projects",
+      "permanent": false
+    },
+    {
+      "source": "/settings",
+      "destination": "/world?scroll=settings",
+      "permanent": false
+    },
+    {
+      "source": "/settings.html",
+      "destination": "/world?scroll=settings",
       "permanent": false
     }
   ],
@@ -188,24 +221,16 @@
       "destination": "https://chronicles-auth.k.hackclub.dev/auth/:path*"
     },
     {
-      "source": "/dashboard",
-      "destination": "/dashboard.html"
+      "source": "/world",
+      "destination": "/world.html"
     },
     {
       "source": "/shop",
       "destination": "/shop.html"
     },
     {
-      "source": "/projects",
-      "destination": "/dashboard"
-    },
-    {
       "source": "/projects/:uid",
       "destination": "/project-view"
-    },
-    {
-      "source": "/settings",
-      "destination": "/settings.html"
     },
     {
       "source": "/simulations",

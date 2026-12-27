@@ -9,7 +9,7 @@ const redirectIfAuthenticated = async () => {
     }
     const data = await res.json();
     if (data && data.authenticated) {
-      window.location.replace('/dashboard');
+      window.location.replace('/world');
     }
   } catch {}
 };
