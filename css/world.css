@@ -1,32 +1,99 @@
+.world-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 350;
+  background: #0b192c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  transition: opacity 0.3s ease;
+}
+
+.world-loader.is-fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.world-loader-card {
+  width: min(90vw, 420px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.world-loader-logo {
+  width: min(82%, 310px);
+  height: auto;
+  display: block;
+}
+
+.world-loader-status {
+  font-family: 'Gaegu', cursive;
+  font-size: 22px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.world-loader-bar {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1.5px solid rgba(255, 235, 59, 0.45);
+  overflow: hidden;
+}
+
+.world-loader-fill {
+  height: 100%;
+  width: 0%;
+  background: #ffeb3b;
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
 .world-scene {
   position: fixed;
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  pointer-events: none;
-  background-color: #0b192c;
+  background-color: #05daed;
+  cursor: grab;
+  user-select: none;
 }
 
-.world-layer {
+.world-scene.is-dragging {
+  cursor: grabbing;
+}
+
+.world-pano-layer {
   position: absolute;
-  inset: -3%;
-  width: 106%;
-  height: 106%;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  height: 100dvh;
+  width: calc(100vh * 9600 / 1080);
+  width: calc(100dvh * 9600 / 1080);
+  max-width: none;
+  pointer-events: none;
   transform: translate3d(0, 0, 0);
 }
 
-.world-layer-base {
-  background-image: url('/assets/bg.webp');
-  background-repeat: no-repeat;
-  background-position: center bottom;
-  background-size: cover;
-}
-
-.world-layer-actor {
+.world-actor-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  height: 100dvh;
+  width: calc(100vh * 9600 / 1080);
+  width: calc(100dvh * 9600 / 1080);
   display: flex;
   align-items: flex-end;
-  justify-content: flex-start;
-  padding: 0 0 8vh 0;
+  padding-bottom: 8vh;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
 }
 
 .world-orpheus {
@@ -62,13 +129,6 @@ body.is-page-hidden .world-orpheus.is-walking .world-orpheus-sprite {
   }
 }
 
-.world-vignette {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 45%, transparent 45%, rgba(5, 10, 18, 0.42) 100%);
-  pointer-events: none;
-}
-
 body.is-organiser::before {
   display: none;
 }
@@ -78,10 +138,7 @@ body.is-organiser .dash-ribbon-btn {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .world-layer,
-  .world-orpheus {
-    transform: none;
-    will-change: auto;
+  .world-orpheus-sprite {
     animation: none;
   }
 }

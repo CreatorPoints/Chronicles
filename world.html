@@ -14,14 +14,26 @@
     <link rel="stylesheet" href="/css/world.css">
   </head>
   <body>
+    <div class="world-loader hidden" id="worldLoader" role="status" aria-live="polite">
+      <div class="world-loader-card">
+        <img src="/assets/chronicles-logo.png" alt="Chronicles" class="world-loader-logo">
+        <p class="world-loader-status" id="worldLoaderStatus">Preparing the world...</p>
+        <div class="world-loader-bar" aria-hidden="true">
+          <div class="world-loader-fill" id="worldLoaderFill"></div>
+        </div>
+      </div>
+    </div>
+
     <div class="world-scene hidden" id="worldScene" aria-hidden="true">
-      <div class="world-layer world-layer-base" data-depth="0.02"></div>
-      <div class="world-layer world-layer-actor" data-depth="0.05">
+      <img src="/assets/world/bg-static/sky.webp" alt="" class="world-pano-layer" data-speed="0.10" decoding="async">
+      <img src="/assets/world/bg-static/cloud.webp" alt="" class="world-pano-layer" data-speed="0.22" decoding="async">
+      <img src="/assets/world/bg-static/sea.webp" alt="" class="world-pano-layer" data-speed="0.45" decoding="async">
+      <img src="/assets/world/bg-static/land.webp" alt="" class="world-pano-layer" data-speed="1.00" decoding="async">
+      <div class="world-actor-track" data-speed="1.00">
         <div class="world-orpheus" role="img" aria-label="Orpheus walking">
           <div class="world-orpheus-sprite"></div>
         </div>
       </div>
-      <div class="world-vignette"></div>
     </div>
 
     <header class="top-bar">

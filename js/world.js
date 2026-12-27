@@ -1,6 +1,9 @@
 const logoutBtn = document.getElementById('logoutBtn');
 const launchMain = document.getElementById('launchMain');
 const worldScene = document.getElementById('worldScene');
+const worldLoader = document.getElementById('worldLoader');
+const worldLoaderStatus = document.getElementById('worldLoaderStatus');
+const worldLoaderFill = document.getElementById('worldLoaderFill');
 const dashFloatNav = document.getElementById('dashFloatNav');
 const countdownDays = document.getElementById('countdownDays');
 const countdownHours = document.getElementById('countdownHours');
@@ -9,6 +12,14 @@ const countdownSeconds = document.getElementById('countdownSeconds');
 
 const LAUNCH_UTC_MS = Date.UTC(2027, 2, 23, 18, 30, 0);
 const ORGANISER_SLACK_IDS = new Set(['U0BQFSHAV9T', 'U06LWHNLL3B', 'U081SNW7JUA']);
+
+const WORLD_ASSETS = [
+  { url: '/assets/world/bg-static/sky.webp', label: 'Painting the sky...' },
+  { url: '/assets/world/bg-static/cloud.webp', label: 'Drifting the clouds...' },
+  { url: '/assets/world/bg-static/sea.webp', label: 'Raising the sea...' },
+  { url: '/assets/world/bg-static/land.webp', label: 'Shaping the island...' },
+  { url: '/assets/orpheus-walk.png?v=2', label: 'Waking Orpheus...' }
+];
 
 function padTwo(value) {
   return String(value).padStart(2, '0');
@@ -45,56 +56,142 @@ function startCountdownLoop() {
   });
 }
 
-function initParallax() {
-  if (!worldScene) return;
-  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const isTouch = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
-  if (reducedMotion || isTouch) return;
+function setLoaderProgress(text, fraction) {
+  if (worldLoaderStatus) {
+    worldLoaderStatus.textContent = text;
+  }
+  if (worldLoaderFill) {
+    const pct = Math.max(0, Math.min(100, Math.round(fraction * 100)));
+    worldLoaderFill.style.width = `${pct}%`;
+  }
+}
 
-  const layers = Array.from(worldScene.querySelectorAll('[data-depth]'));
+function loadImageAsset(url) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => {
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {}).finally(resolve);
+      } else {
+        resolve();
+      }
+    };
+    img.onerror = resolve;
+    img.src = url;
+  });
+}
+
+async function preloadWorldAssets() {
+  const total = WORLD_ASSETS.length;
+  for (let i = 0; i < total; i += 1) {
+    const asset = WORLD_ASSETS[i];
+    setLoaderProgress(asset.label, i / total);
+    await loadImageAsset(asset.url);
+    setLoaderProgress(asset.label, (i + 1) / total);
+  }
+  setLoaderProgress('Welcome to Chronicles!', 1);
+}
+
+function initParallaxCamera() {
+  if (!worldScene) return;
+  const layers = Array.from(worldScene.querySelectorAll('[data-speed]'));
   if (!layers.length) return;
 
-  let targetX = 0;
-  let targetY = 0;
-  let currentX = 0;
-  let currentY = 0;
+  let targetCamX = 0;
+  let currentCamX = 0;
   let rafId = null;
 
-  const step = () => {
-    currentX += (targetX - currentX) * 0.14;
-    currentY += (targetY - currentY) * 0.14;
+  const getMaxCamX = () => {
+    const vh = window.innerHeight || 1080;
+    const vw = window.innerWidth || 1920;
+    const worldWidth = vh * (9600 / 1080);
+    return Math.max(0, worldWidth - vw);
+  };
+
+  const clampCam = (val) => Math.max(0, Math.min(getMaxCamX(), val));
+
+  const renderLayers = () => {
     for (const layer of layers) {
-      const depth = Number(layer.dataset.depth || 0);
-      const tx = (-currentX * depth * 80).toFixed(1);
-      const ty = (-currentY * depth * 80).toFixed(1);
-      layer.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
-    }
-    if (Math.abs(targetX - currentX) > 0.008 || Math.abs(targetY - currentY) > 0.008) {
-      rafId = window.requestAnimationFrame(step);
-    } else {
-      rafId = null;
+      const speed = Number(layer.dataset.speed || 1);
+      const offsetX = -(currentCamX * speed);
+      layer.style.transform = `translate3d(${offsetX.toFixed(1)}px, 0, 0)`;
     }
   };
 
-  window.addEventListener('pointermove', (event) => {
-    if (document.hidden) return;
-    const w = window.innerWidth || 1;
-    const h = window.innerHeight || 1;
-    targetX = (event.clientX / w - 0.5) * 2;
-    targetY = (event.clientY / h - 0.5) * 2;
-    if (!rafId) {
-      rafId = window.requestAnimationFrame(step);
+  const tick = () => {
+    currentCamX += (targetCamX - currentCamX) * 0.16;
+    if (Math.abs(targetCamX - currentCamX) < 0.4) {
+      currentCamX = targetCamX;
+      renderLayers();
+      rafId = null;
+      return;
     }
+    renderLayers();
+    rafId = window.requestAnimationFrame(tick);
+  };
+
+  const moveCameraBy = (delta) => {
+    targetCamX = clampCam(targetCamX + delta);
+    if (!rafId) {
+      rafId = window.requestAnimationFrame(tick);
+    }
+  };
+
+  worldScene.addEventListener('wheel', (event) => {
+    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    if (delta !== 0) {
+      event.preventDefault();
+      moveCameraBy(delta * 1.15);
+    }
+  }, { passive: false });
+
+  let dragging = false;
+  let lastPointerX = 0;
+
+  worldScene.addEventListener('pointerdown', (event) => {
+    dragging = true;
+    lastPointerX = event.clientX;
+    worldScene.classList.add('is-dragging');
+  });
+
+  window.addEventListener('pointermove', (event) => {
+    if (!dragging) return;
+    const dx = lastPointerX - event.clientX;
+    lastPointerX = event.clientX;
+    moveCameraBy(dx * 1.25);
+  }, { passive: true });
+
+  const endDrag = () => {
+    if (!dragging) return;
+    dragging = false;
+    worldScene.classList.remove('is-dragging');
+  };
+
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+
+  window.addEventListener('keydown', (event) => {
+    const tag = event.target?.tagName?.toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (event.key === 'ArrowRight' || event.key === 'd' || event.key === 'D') {
+      moveCameraBy(180);
+    } else if (event.key === 'ArrowLeft' || event.key === 'a' || event.key === 'A') {
+      moveCameraBy(-180);
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    targetCamX = clampCam(targetCamX);
+    currentCamX = clampCam(currentCamX);
+    renderLayers();
   }, { passive: true });
 
   document.addEventListener('visibilitychange', () => {
     document.body.classList.toggle('is-page-hidden', document.hidden);
   });
-}
 
-function isOrganiserSession(data) {
-  const slackId = typeof data?.user?.slack_id === 'string' ? data.user.slack_id.trim().toUpperCase() : '';
-  return data?.role === 'admin' && ORGANISER_SLACK_IDS.has(slackId);
+  renderLayers();
 }
 
 function initOrpheusWander() {
@@ -102,7 +199,7 @@ function initOrpheusWander() {
   const sprite = orpheus ? orpheus.querySelector('.world-orpheus-sprite') : null;
   if (!orpheus || !sprite) return;
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let currentX = Math.round((window.innerWidth || 1000) * 0.14);
+  let currentX = 240;
   let facing = 1;
   orpheus.style.transform = `translate3d(${currentX}px, 0, 0)`;
   sprite.style.transform = `scaleX(${facing})`;
@@ -116,10 +213,10 @@ function initOrpheusWander() {
       }
       const vw = window.innerWidth || 1000;
       const spriteW = orpheus.offsetWidth || 160;
-      const minX = Math.round(vw * 0.06);
-      const maxX = Math.max(minX + 60, Math.round(vw * 0.84 - spriteW));
+      const minX = 120;
+      const maxX = Math.max(minX + 120, Math.round(vw * 1.4 - spriteW));
       let targetX = minX + Math.random() * (maxX - minX);
-      if (Math.abs(targetX - currentX) < 70) {
+      if (Math.abs(targetX - currentX) < 90) {
         targetX = currentX < (minX + maxX) / 2 ? maxX : minX;
       }
       targetX = Math.round(targetX);
@@ -154,12 +251,24 @@ function initOrpheusWander() {
   scheduleNextWalk(900);
 }
 
-function showOrganiserWorld(data) {
+function isOrganiserSession(data) {
+  const slackId = typeof data?.user?.slack_id === 'string' ? data.user.slack_id.trim().toUpperCase() : '';
+  return data?.role === 'admin' && ORGANISER_SLACK_IDS.has(slackId);
+}
+
+async function showOrganiserWorld(data) {
   document.body.classList.add('is-organiser');
   if (launchMain) {
     launchMain.classList.add('hidden');
     launchMain.setAttribute('aria-hidden', 'true');
   }
+  if (worldLoader) {
+    worldLoader.classList.remove('hidden');
+  }
+  document.body.classList.add('is-authenticated');
+
+  await preloadWorldAssets();
+
   if (worldScene) {
     worldScene.classList.remove('hidden');
     worldScene.removeAttribute('aria-hidden');
@@ -168,9 +277,15 @@ function showOrganiserWorld(data) {
     dashFloatNav.classList.remove('hidden');
     dashFloatNav.removeAttribute('aria-hidden');
   }
-  document.body.classList.add('is-authenticated');
-  initParallax();
+  initParallaxCamera();
   initOrpheusWander();
+
+  if (worldLoader) {
+    worldLoader.classList.add('is-fading');
+    window.setTimeout(() => {
+      worldLoader.classList.add('hidden');
+    }, 320);
+  }
 
   const hcaName = (data.user?.name || data.user?.nickname || 'Traveler').trim();
   const currentDisplayName = (data.user?.display_name || '').trim();
@@ -186,6 +301,7 @@ function showOrganiserWorld(data) {
 
 async function verifySession() {
   try {
+    setLoaderProgress('Checking session...', 0.05);
     const res = await fetch('/auth/me', { credentials: 'same-origin' });
     if (!res.ok) {
       window.location.replace('/auth/login');
@@ -197,7 +313,7 @@ async function verifySession() {
       return;
     }
     if (isOrganiserSession(data)) {
-      showOrganiserWorld(data);
+      await showOrganiserWorld(data);
       return;
     }
     document.body.classList.add('is-authenticated');
