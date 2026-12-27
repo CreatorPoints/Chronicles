@@ -211,6 +211,9 @@ function initWorldController(walkableMask) {
     orpheus.style.transform = `translate3d(${screenX.toFixed(1)}px, ${screenY.toFixed(1)}px, 0)`;
     sprite.style.transform = `scaleX(${facing})`;
     orpheus.classList.toggle('is-walking', isWalking);
+    if (window.worldAudio && typeof window.worldAudio.update === 'function') {
+      window.worldAudio.update(playerX);
+    }
   };
 
   const tick = (ts) => {
