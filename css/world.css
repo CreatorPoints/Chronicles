@@ -26,7 +26,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: flex-start;
-  padding: 0 0 8vh 14vw;
+  padding: 0 0 8vh 0;
 }
 
 .world-orpheus {
@@ -35,11 +35,16 @@
   background-image: url('/assets/orpheus-walk.png');
   background-repeat: no-repeat;
   background-size: 1000% 100%;
-  background-position: 0 0;
-  animation: orpheusWalk 0.95s steps(10) infinite;
+  background-position: 0% 0;
+  transform-origin: center bottom;
+  transition: transform 0s linear;
 }
 
-body.is-page-hidden .world-orpheus {
+.world-orpheus.is-walking {
+  animation: orpheusWalk 0.85s steps(10) infinite;
+}
+
+body.is-page-hidden .world-orpheus.is-walking {
   animation-play-state: paused;
 }
 

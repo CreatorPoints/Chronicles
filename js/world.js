@@ -97,6 +97,50 @@ function isOrganiserSession(data) {
   return data?.role === 'admin' && ORGANISER_SLACK_IDS.has(slackId);
 }
 
+function initOrpheusWander() {
+  const orpheus = worldScene ? worldScene.querySelector('.world-orpheus') : null;
+  if (!orpheus) return;
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let currentX = Math.round((window.innerWidth || 1000) * 0.14);
+  let facing = 1;
+  orpheus.style.transform = `translate3d(${currentX}px, 0, 0) scaleX(${facing})`;
+  if (reducedMotion) return;
+
+  const scheduleNextWalk = (delayMs) => {
+    window.setTimeout(() => {
+      if (document.hidden) {
+        scheduleNextWalk(1000);
+        return;
+      }
+      const vw = window.innerWidth || 1000;
+      const spriteW = orpheus.offsetWidth || 160;
+      const minX = Math.round(vw * 0.06);
+      const maxX = Math.max(minX + 60, Math.round(vw * 0.84 - spriteW));
+      let targetX = minX + Math.random() * (maxX - minX);
+      if (Math.abs(targetX - currentX) < 70) {
+        targetX = currentX < (minX + maxX) / 2 ? maxX : minX;
+      }
+      targetX = Math.round(targetX);
+      const distance = Math.abs(targetX - currentX);
+      facing = targetX >= currentX ? 1 : -1;
+      const speedPxPerSec = 95;
+      const durationMs = Math.max(600, Math.round((distance / speedPxPerSec) * 1000));
+
+      orpheus.classList.add('is-walking');
+      orpheus.style.transition = `transform ${durationMs}ms linear`;
+      orpheus.style.transform = `translate3d(${targetX}px, 0, 0) scaleX(${facing})`;
+      currentX = targetX;
+
+      window.setTimeout(() => {
+        orpheus.classList.remove('is-walking');
+        scheduleNextWalk(1200 + Math.random() * 2000);
+      }, durationMs);
+    }, delayMs);
+  };
+
+  scheduleNextWalk(900);
+}
+
 function showOrganiserWorld(data) {
   document.body.classList.add('is-organiser');
   if (launchMain) {
@@ -113,6 +157,7 @@ function showOrganiserWorld(data) {
   }
   document.body.classList.add('is-authenticated');
   initParallax();
+  initOrpheusWander();
 
   const hcaName = (data.user?.name || data.user?.nickname || 'Traveler').trim();
   const currentDisplayName = (data.user?.display_name || '').trim();
