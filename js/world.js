@@ -124,20 +124,30 @@ function initOrpheusWander() {
       }
       targetX = Math.round(targetX);
       const distance = Math.abs(targetX - currentX);
-      facing = targetX >= currentX ? 1 : -1;
+      const nextFacing = targetX >= currentX ? 1 : -1;
+      const needsTurn = nextFacing !== facing;
+      facing = nextFacing;
       const speedPxPerSec = 95;
       const durationMs = Math.max(600, Math.round((distance / speedPxPerSec) * 1000));
 
-      sprite.style.transform = `scaleX(${facing})`;
-      orpheus.classList.add('is-walking');
-      orpheus.style.transition = `transform ${durationMs}ms linear`;
-      orpheus.style.transform = `translate3d(${targetX}px, 0, 0)`;
-      currentX = targetX;
+      const beginWalk = () => {
+        orpheus.classList.add('is-walking');
+        orpheus.style.transition = `transform ${durationMs}ms linear`;
+        orpheus.style.transform = `translate3d(${targetX}px, 0, 0)`;
+        currentX = targetX;
 
-      window.setTimeout(() => {
-        orpheus.classList.remove('is-walking');
-        scheduleNextWalk(1200 + Math.random() * 2000);
-      }, durationMs);
+        window.setTimeout(() => {
+          orpheus.classList.remove('is-walking');
+          scheduleNextWalk(1200 + Math.random() * 2000);
+        }, durationMs);
+      };
+
+      if (needsTurn) {
+        sprite.style.transform = `scaleX(${facing})`;
+        window.setTimeout(beginWalk, 200);
+      } else {
+        beginWalk();
+      }
     }, delayMs);
   };
 
