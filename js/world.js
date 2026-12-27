@@ -14,7 +14,7 @@ const LAUNCH_UTC_MS = Date.UTC(2027, 2, 23, 18, 30, 0);
 const ORGANISER_SLACK_IDS = new Set(['U0BQFSHAV9T', 'U06LWHNLL3B', 'U081SNW7JUA']);
 const WORLD_W = 9600;
 const WORLD_H = 1080;
-const MASK_SCALE = 16;
+const MASK_SCALE = 8;
 const MASK_W = Math.floor(WORLD_W / MASK_SCALE);
 const MASK_H = Math.floor(WORLD_H / MASK_SCALE);
 
@@ -152,8 +152,8 @@ function initWorldController(walkableMask) {
 
   const clampCam = (val) => Math.max(0, Math.min(getMaxCamX(), val));
 
-  const isWalkable = (wx, wy) => {
-    if (wx < 300 || wx > WORLD_W - 60 || wy < 745 || wy > WORLD_H - 12) {
+  const isCellWalkable = (wx, wy) => {
+    if (wx < 560 || wx > WORLD_W - 80 || wy < 790 || wy > WORLD_H - 16) {
       return false;
     }
     if (!walkableMask) return true;
@@ -164,6 +164,13 @@ function initWorldController(walkableMask) {
     }
     return walkableMask[my * MASK_W + mx] === 1;
   };
+
+  const isWalkable = (wx, wy) => (
+    isCellWalkable(wx - 42, wy) &&
+    isCellWalkable(wx, wy) &&
+    isCellWalkable(wx + 42, wy) &&
+    isCellWalkable(wx, wy - 18)
+  );
 
   const keys = new Set();
   let playerX = 1280;
