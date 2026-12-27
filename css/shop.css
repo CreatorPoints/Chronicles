@@ -229,7 +229,6 @@ body.is-authenticated .shop-main {
   object-fit: contain;
   pointer-events: none;
   user-select: none;
-  filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.55));
 }
 
 .shop-shelf {
@@ -298,7 +297,6 @@ body.is-authenticated .shop-main {
   bottom: 0;
   top: auto;
   border-radius: 6px;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
 }
 
 .shop-shelf-label {

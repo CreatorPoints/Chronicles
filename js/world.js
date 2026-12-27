@@ -61,15 +61,15 @@ function initParallax() {
   let rafId = null;
 
   const step = () => {
-    currentX += (targetX - currentX) * 0.08;
-    currentY += (targetY - currentY) * 0.08;
+    currentX += (targetX - currentX) * 0.14;
+    currentY += (targetY - currentY) * 0.14;
     for (const layer of layers) {
       const depth = Number(layer.dataset.depth || 0);
-      const tx = (-currentX * depth * 100).toFixed(2);
-      const ty = (-currentY * depth * 100).toFixed(2);
-      layer.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(1.06)`;
+      const tx = (-currentX * depth * 80).toFixed(1);
+      const ty = (-currentY * depth * 80).toFixed(1);
+      layer.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
     }
-    if (Math.abs(targetX - currentX) > 0.001 || Math.abs(targetY - currentY) > 0.001) {
+    if (Math.abs(targetX - currentX) > 0.008 || Math.abs(targetY - currentY) > 0.008) {
       rafId = window.requestAnimationFrame(step);
     } else {
       rafId = null;
@@ -77,6 +77,7 @@ function initParallax() {
   };
 
   window.addEventListener('pointermove', (event) => {
+    if (document.hidden) return;
     const w = window.innerWidth || 1;
     const h = window.innerHeight || 1;
     targetX = (event.clientX / w - 0.5) * 2;
@@ -85,6 +86,10 @@ function initParallax() {
       rafId = window.requestAnimationFrame(step);
     }
   }, { passive: true });
+
+  document.addEventListener('visibilitychange', () => {
+    document.body.classList.toggle('is-page-hidden', document.hidden);
+  });
 }
 
 function isOrganiserSession(data) {

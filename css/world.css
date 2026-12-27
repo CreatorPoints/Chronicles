@@ -9,11 +9,10 @@
 
 .world-layer {
   position: absolute;
-  inset: -4%;
-  width: 108%;
-  height: 108%;
-  will-change: transform;
-  transform: translate3d(0, 0, 0) scale(1.06);
+  inset: -3%;
+  width: 106%;
+  height: 106%;
+  transform: translate3d(0, 0, 0);
 }
 
 .world-layer-base {
@@ -34,17 +33,21 @@
   width: clamp(120px, 14vw, 210px);
   height: auto;
   display: block;
-  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.38));
   transform-origin: center bottom;
-  animation: orpheusIdle 3.2s ease-in-out infinite;
+  will-change: transform;
+  animation: orpheusIdle 4s ease-in-out infinite;
+}
+
+body.is-page-hidden .world-orpheus {
+  animation-play-state: paused;
 }
 
 @keyframes orpheusIdle {
   0%, 100% {
-    transform: translateY(0) scaleY(1);
+    transform: translate3d(0, 0, 0) scaleY(1);
   }
   50% {
-    transform: translateY(-3px) scaleY(1.018);
+    transform: translate3d(0, -3px, 0) scaleY(1.015);
   }
 }
 
