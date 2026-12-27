@@ -130,7 +130,7 @@ async function preloadWorldAssets() {
   }
   setLoaderProgress('Building terrain collision...', 0.98);
   const walkableMask = buildWalkableMask(landImg);
-  setLoaderProgress('Welcome to Chronicles!', 1);
+  setLoaderProgress('Explore', 1);
   return { walkableMask };
 }
 
@@ -378,6 +378,8 @@ async function showOrganiserWorld(data) {
     dashFloatNav.removeAttribute('aria-hidden');
   }
   initWorldController(walkableMask);
+
+  await new Promise((resolve) => window.setTimeout(resolve, 2000));
 
   if (worldLoader) {
     worldLoader.classList.add('is-fading');
