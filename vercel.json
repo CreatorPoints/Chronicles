@@ -152,19 +152,6 @@
       ]
     },
     {
-      "source": "/simulations",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "private, no-cache, no-store, must-revalidate"
-        },
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        }
-      ]
-    },
-    {
       "source": "/assets/(.*)",
       "headers": [
         {
@@ -213,6 +200,16 @@
       "source": "/settings.html",
       "destination": "/world?scroll=settings",
       "permanent": false
+    },
+    {
+      "source": "/simulations",
+      "destination": "/world?scroll=review",
+      "permanent": false
+    },
+    {
+      "source": "/simulations.html",
+      "destination": "/world?scroll=review",
+      "permanent": false
     }
   ],
   "rewrites": [
@@ -231,10 +228,6 @@
     {
       "source": "/projects/:uid",
       "destination": "/project-view"
-    },
-    {
-      "source": "/simulations",
-      "destination": "/simulations.html"
     },
     {
       "source": "/(.*)",

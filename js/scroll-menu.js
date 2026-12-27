@@ -4,7 +4,7 @@ const SCROLL_TABS = [
   { id: 'dashboard', label: 'Dashboard', href: '/world', icon: '/assets/tabs/tab-dashboard.png' },
   { id: 'projects', label: 'Projects', href: '/projects', icon: '/assets/tabs/tab-projects.png' },
   { id: 'shop', label: 'Shop', href: '/shop', icon: '/assets/tabs/tab-shop.png' },
-  { id: 'simulations', label: 'Simulations', href: '/simulations', icon: '/assets/tabs/tab-simulations.png' },
+  { id: 'review', label: 'Review', href: '/world?scroll=review', icon: '/assets/tabs/tab-simulations.png' },
   { id: 'settings', label: 'Settings', href: '/settings', icon: '/assets/tabs/tab-settings.png' }
 ];
 
@@ -21,7 +21,7 @@ const MAX_BANNER_BYTES = 5 * 1024 * 1024;
 function getActiveTabId() {
   const path = window.location.pathname.toLowerCase();
   if (path.startsWith('/shop')) return 'shop';
-  if (path.startsWith('/simulations')) return 'simulations';
+  if (path.startsWith('/review')) return 'review';
   if (path.startsWith('/settings')) return 'settings';
   if (path.startsWith('/projects')) return 'projects';
   return 'dashboard';
@@ -343,7 +343,20 @@ function buildCreateProjectForm(onCreated) {
   return { form, loadTrackersOnce };
 }
 
-async function renderProjectsList(includeShipActions) {
+function renderReviewTab() {
+  scrollBodyContent.replaceChildren();
+  const h = document.createElement('h2');
+  h.className = 'scroll-menu-heading';
+  h.textContent = 'Review';
+  scrollBodyContent.appendChild(h);
+
+  const note = document.createElement('p');
+  note.className = 'scroll-menu-note';
+  note.textContent = 'Review other participants\' shipped tales here. Coming soon.';
+  scrollBodyContent.appendChild(note);
+}
+
+async function renderProjectsList() {
   setLoading('Loading projects...');
   try {
     const res = await fetch('/auth/projects', { credentials: 'same-origin' });
@@ -357,26 +370,24 @@ async function renderProjectsList(includeShipActions) {
     scrollBodyContent.replaceChildren();
     const h = document.createElement('h2');
     h.className = 'scroll-menu-heading';
-    h.textContent = includeShipActions ? 'Simulations' : 'Projects';
+    h.textContent = 'Projects';
     scrollBodyContent.appendChild(h);
 
-    if (!includeShipActions) {
-      const toggleCreateBtn = document.createElement('button');
-      toggleCreateBtn.type = 'button';
-      toggleCreateBtn.className = 'scroll-action-btn';
-      toggleCreateBtn.textContent = '+ New Project';
-      const creator = buildCreateProjectForm(() => renderProjectsList(false));
-      toggleCreateBtn.addEventListener('click', () => {
-        const opening = creator.form.classList.contains('hidden');
-        creator.form.classList.toggle('hidden', !opening);
-        toggleCreateBtn.textContent = opening ? 'Cancel' : '+ New Project';
-        if (opening) {
-          creator.loadTrackersOnce();
-        }
-      });
-      scrollBodyContent.appendChild(toggleCreateBtn);
-      scrollBodyContent.appendChild(creator.form);
-    }
+    const toggleCreateBtn = document.createElement('button');
+    toggleCreateBtn.type = 'button';
+    toggleCreateBtn.className = 'scroll-action-btn';
+    toggleCreateBtn.textContent = '+ New Project';
+    const creator = buildCreateProjectForm(() => renderProjectsList());
+    toggleCreateBtn.addEventListener('click', () => {
+      const opening = creator.form.classList.contains('hidden');
+      creator.form.classList.toggle('hidden', !opening);
+      toggleCreateBtn.textContent = opening ? 'Cancel' : '+ New Project';
+      if (opening) {
+        creator.loadTrackersOnce();
+      }
+    });
+    scrollBodyContent.appendChild(toggleCreateBtn);
+    scrollBodyContent.appendChild(creator.form);
 
     if (!projects.length) {
       const empty = document.createElement('p');
@@ -453,58 +464,56 @@ async function renderProjectsList(includeShipActions) {
         row.appendChild(links);
       }
 
-      if (includeShipActions) {
-        const actions = document.createElement('div');
-        actions.className = 'scroll-list-links';
-        if (!sub || sub.status === 'rejected') {
-          const shipBtn = document.createElement('button');
-          shipBtn.type = 'button';
-          shipBtn.className = 'scroll-action-btn';
-          shipBtn.textContent = sub && sub.status === 'rejected' ? 'Re-ship' : 'Ship Project';
-          shipBtn.addEventListener('click', async () => {
-            shipBtn.disabled = true;
-            try {
-              const r = await fetch(`/auth/projects/${encodeURIComponent(proj.id)}/ship`, {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({})
-              });
-              if (!r.ok) {
-                const err = await r.json().catch(() => ({}));
-                throw new Error(err.error || 'Could not ship project.');
-              }
-              await renderProjectsList(true);
-            } catch (err) {
-              shipBtn.disabled = false;
-              shipBtn.textContent = err.message || 'Failed';
+      const actions = document.createElement('div');
+      actions.className = 'scroll-list-links';
+      if (!sub || sub.status === 'rejected') {
+        const shipBtn = document.createElement('button');
+        shipBtn.type = 'button';
+        shipBtn.className = 'scroll-action-btn';
+        shipBtn.textContent = sub && sub.status === 'rejected' ? 'Re-ship' : 'Ship Project';
+        shipBtn.addEventListener('click', async () => {
+          shipBtn.disabled = true;
+          try {
+            const r = await fetch(`/auth/projects/${encodeURIComponent(proj.id)}/ship`, {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({})
+            });
+            if (!r.ok) {
+              const err = await r.json().catch(() => ({}));
+              throw new Error(err.error || 'Could not ship project.');
             }
-          });
-          actions.appendChild(shipBtn);
-        }
-        if (sub) {
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'scroll-action-btn is-danger';
-          delBtn.textContent = 'Delete Ship';
-          delBtn.addEventListener('click', async () => {
-            if (!window.confirm('Delete this ship and revert awarded Frames?')) return;
-            delBtn.disabled = true;
-            try {
-              const r = await fetch(`/auth/projects/${encodeURIComponent(proj.id)}/ship`, {
-                method: 'DELETE',
-                credentials: 'same-origin'
-              });
-              if (!r.ok) throw new Error('Could not delete ship.');
-              await renderProjectsList(true);
-            } catch {
-              delBtn.disabled = false;
-            }
-          });
-          actions.appendChild(delBtn);
-        }
-        row.appendChild(actions);
+            await renderProjectsList();
+          } catch (err) {
+            shipBtn.disabled = false;
+            shipBtn.textContent = err.message || 'Failed';
+          }
+        });
+        actions.appendChild(shipBtn);
       }
+      if (sub) {
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'scroll-action-btn is-danger';
+        delBtn.textContent = 'Delete Ship';
+        delBtn.addEventListener('click', async () => {
+          if (!window.confirm('Delete this ship and revert awarded Frames?')) return;
+          delBtn.disabled = true;
+          try {
+            const r = await fetch(`/auth/projects/${encodeURIComponent(proj.id)}/ship`, {
+              method: 'DELETE',
+              credentials: 'same-origin'
+            });
+            if (!r.ok) throw new Error('Could not delete ship.');
+            await renderProjectsList();
+          } catch {
+            delBtn.disabled = false;
+          }
+        });
+        actions.appendChild(delBtn);
+      }
+      row.appendChild(actions);
 
       list.appendChild(row);
     }
@@ -641,9 +650,9 @@ function selectScrollTab(tabId) {
   if (tabId === 'dashboard') {
     renderDashboardTab();
   } else if (tabId === 'projects') {
-    renderProjectsList(false);
-  } else if (tabId === 'simulations') {
-    renderProjectsList(true);
+    renderProjectsList();
+  } else if (tabId === 'review') {
+    renderReviewTab();
   } else if (tabId === 'settings') {
     renderSettingsTab();
   }
@@ -775,7 +784,7 @@ document.addEventListener('keydown', (event) => {
 
 const initialParams = new URLSearchParams(window.location.search);
 const requestedScrollTab = initialParams.get('scroll');
-if (requestedScrollTab && ['dashboard', 'projects', 'simulations', 'settings'].includes(requestedScrollTab)) {
+if (requestedScrollTab && ['dashboard', 'projects', 'review', 'settings'].includes(requestedScrollTab)) {
   currentScrollTab = requestedScrollTab;
   try {
     window.history.replaceState({}, '', window.location.pathname);
