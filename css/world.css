@@ -31,23 +31,24 @@
 
 .world-orpheus {
   width: clamp(120px, 14vw, 210px);
-  height: auto;
-  display: block;
-  transform-origin: center bottom;
-  will-change: transform;
-  animation: orpheusIdle 4s ease-in-out infinite;
+  aspect-ratio: 309 / 351;
+  background-image: url('/assets/orpheus-walk.png');
+  background-repeat: no-repeat;
+  background-size: 1000% 100%;
+  background-position: 0 0;
+  animation: orpheusWalk 0.95s steps(10) infinite;
 }
 
 body.is-page-hidden .world-orpheus {
   animation-play-state: paused;
 }
 
-@keyframes orpheusIdle {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scaleY(1);
+@keyframes orpheusWalk {
+  from {
+    background-position: 0% 0;
   }
-  50% {
-    transform: translate3d(0, -3px, 0) scaleY(1.015);
+  to {
+    background-position: 111.1111% 0;
   }
 }
 
