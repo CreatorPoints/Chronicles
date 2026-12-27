@@ -1,8 +1,7 @@
 const WORLD_AUDIO_SOURCES = [
   { url: '/assets/audio/seashore.mp3', x: 300, radius: 2600, maxGain: 0.72 },
   { url: '/assets/audio/gulls.mp3', x: 900, radius: 2400, maxGain: 0.36 },
-  { url: '/assets/audio/forest.mp3', x: 4200, radius: 3600, maxGain: 0.62 },
-  { url: '/assets/audio/5thmovement.mp3', x: 8600, radius: 2800, maxGain: 0.55 }
+  { url: '/assets/audio/forest.mp3', x: 4200, radius: 3600, maxGain: 0.62 }
 ];
 
 function createWorldAudioController() {
