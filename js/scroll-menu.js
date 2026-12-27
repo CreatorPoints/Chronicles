@@ -15,6 +15,9 @@ const STATUS_LABELS = {
   rejected: 'Rejected'
 };
 
+const ALLOWED_BANNER_TYPES = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp']);
+const MAX_BANNER_BYTES = 5 * 1024 * 1024;
+
 function getActiveTabId() {
   const path = window.location.pathname.toLowerCase();
   if (path.startsWith('/shop')) return 'shop';
@@ -108,6 +111,222 @@ async function renderDashboardTab() {
   }
 }
 
+function buildCreateProjectForm(onCreated) {
+  const form = document.createElement('form');
+  form.className = 'scroll-create-form hidden';
+
+  const makeField = (labelText, control) => {
+    const label = document.createElement('label');
+    label.className = 'scroll-field-label';
+    label.textContent = labelText;
+    label.appendChild(control);
+    return label;
+  };
+
+  const nameInput = document.createElement('input');
+  nameInput.type = 'text';
+  nameInput.maxLength = 120;
+  nameInput.required = true;
+  nameInput.className = 'scroll-input';
+  nameInput.placeholder = 'My story-driven game';
+
+  const descInput = document.createElement('textarea');
+  descInput.rows = 2;
+  descInput.maxLength = 2000;
+  descInput.className = 'scroll-input';
+  descInput.placeholder = 'Short pitch or story summary';
+
+  const bannerInput = document.createElement('input');
+  bannerInput.type = 'file';
+  bannerInput.accept = 'image/png,image/jpeg,image/gif,image/webp';
+  bannerInput.className = 'scroll-input';
+
+  const bannerPreview = document.createElement('img');
+  bannerPreview.className = 'scroll-banner-preview hidden';
+  bannerPreview.alt = 'Banner preview';
+
+  const bannerStatus = document.createElement('span');
+  bannerStatus.className = 'scroll-list-meta';
+
+  const repoInput = document.createElement('input');
+  repoInput.type = 'url';
+  repoInput.className = 'scroll-input';
+  repoInput.placeholder = 'https://github.com/you/game';
+
+  const demoInput = document.createElement('input');
+  demoInput.type = 'url';
+  demoInput.className = 'scroll-input';
+  demoInput.placeholder = 'https://you.itch.io/game';
+
+  const trackerWrap = document.createElement('div');
+  trackerWrap.className = 'scroll-tracker-list';
+  const trackerNote = document.createElement('span');
+  trackerNote.className = 'scroll-list-meta';
+  trackerNote.textContent = 'Loading tracked projects...';
+  trackerWrap.appendChild(trackerNote);
+
+  const formStatus = document.createElement('span');
+  formStatus.className = 'scroll-list-meta';
+
+  const submitBtn = document.createElement('button');
+  submitBtn.type = 'submit';
+  submitBtn.className = 'scroll-action-btn';
+  submitBtn.textContent = 'Create Project';
+
+  let uploadedBannerUrl = '';
+  let uploadingBanner = false;
+  let trackersLoaded = false;
+
+  const loadTrackersOnce = async () => {
+    if (trackersLoaded) return;
+    trackersLoaded = true;
+    const items = [];
+    const [kairosRes, htRes] = await Promise.all([
+      fetch('/auth/kairos', { credentials: 'same-origin', cache: 'no-store' }).catch(() => null),
+      fetch('/auth/hackatime', { credentials: 'same-origin', cache: 'no-store' }).catch(() => null)
+    ]);
+    if (kairosRes && kairosRes.ok) {
+      const kData = await kairosRes.json().catch(() => null);
+      if (Array.isArray(kData?.projects)) {
+        for (const entry of kData.projects) {
+          const name = typeof entry === 'string' ? entry.trim() : (typeof entry?.name === 'string' ? entry.name.trim() : '');
+          if (name) items.push({ source: 'kairos', name });
+        }
+      }
+    }
+    if (htRes && htRes.ok) {
+      const hData = await htRes.json().catch(() => null);
+      const list = Array.isArray(hData?.projects?.projects)
+        ? hData.projects.projects
+        : (Array.isArray(hData?.projects) ? hData.projects : []);
+      for (const entry of list) {
+        const name = typeof entry === 'string' ? entry.trim() : (typeof entry?.name === 'string' ? entry.name.trim() : '');
+        if (name) items.push({ source: 'hackatime', name });
+      }
+    }
+    trackerWrap.replaceChildren();
+    if (!items.length) {
+      const empty = document.createElement('span');
+      empty.className = 'scroll-list-meta';
+      empty.textContent = 'No Kairos or Hackatime projects found yet.';
+      trackerWrap.appendChild(empty);
+      return;
+    }
+    for (const item of items) {
+      const row = document.createElement('label');
+      row.className = 'scroll-tracker-item';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.dataset.source = item.source;
+      cb.dataset.name = item.name;
+      const text = document.createElement('span');
+      text.textContent = `${item.source}: ${item.name}`;
+      row.appendChild(cb);
+      row.appendChild(text);
+      trackerWrap.appendChild(row);
+    }
+  };
+
+  bannerInput.addEventListener('change', async () => {
+    const file = bannerInput.files && bannerInput.files[0];
+    if (!file) return;
+    if (!ALLOWED_BANNER_TYPES.has(file.type)) {
+      bannerInput.value = '';
+      bannerStatus.textContent = 'Only PNG, JPEG, GIF, and WebP images are allowed.';
+      return;
+    }
+    if (file.size === 0 || file.size > MAX_BANNER_BYTES) {
+      bannerInput.value = '';
+      bannerStatus.textContent = 'Image must be between 1 byte and 5 MB.';
+      return;
+    }
+    uploadingBanner = true;
+    submitBtn.disabled = true;
+    bannerStatus.textContent = 'Uploading banner...';
+    try {
+      const res = await fetch('/auth/cdn/upload', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': file.type },
+        body: file
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Banner upload failed.');
+      uploadedBannerUrl = data.url || '';
+      if (uploadedBannerUrl) {
+        bannerPreview.src = uploadedBannerUrl;
+        bannerPreview.classList.remove('hidden');
+      }
+      bannerStatus.textContent = 'Banner uploaded.';
+    } catch (err) {
+      uploadedBannerUrl = '';
+      bannerPreview.removeAttribute('src');
+      bannerPreview.classList.add('hidden');
+      bannerStatus.textContent = err.message || 'Banner upload failed.';
+    } finally {
+      uploadingBanner = false;
+      submitBtn.disabled = false;
+    }
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (uploadingBanner) {
+      formStatus.textContent = 'Wait for the banner upload to finish.';
+      return;
+    }
+    const name = nameInput.value.trim();
+    if (!name) {
+      formStatus.textContent = 'Enter a project name.';
+      return;
+    }
+    const trackedProjects = [...trackerWrap.querySelectorAll('input[type="checkbox"]:checked')].map((cb) => ({
+      source: cb.dataset.source,
+      name: cb.dataset.name
+    }));
+    submitBtn.disabled = true;
+    formStatus.textContent = '';
+    try {
+      const res = await fetch('/auth/projects', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          description: descInput.value.trim(),
+          bannerUrl: uploadedBannerUrl || null,
+          trackedProjects,
+          repoUrl: repoInput.value.trim() || null,
+          demoUrl: demoInput.value.trim() || null
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not create project.');
+      await onCreated();
+    } catch (err) {
+      formStatus.textContent = err.message || 'Could not create project.';
+      submitBtn.disabled = false;
+    }
+  });
+
+  form.appendChild(makeField('Project Name', nameInput));
+  form.appendChild(makeField('Description', descInput));
+  form.appendChild(makeField('Banner (optional, max 5 MB)', bannerInput));
+  form.appendChild(bannerPreview);
+  form.appendChild(bannerStatus);
+  form.appendChild(makeField('Repo URL (optional)', repoInput));
+  form.appendChild(makeField('Demo URL (optional)', demoInput));
+  const trackerHeading = document.createElement('div');
+  trackerHeading.className = 'scroll-field-label';
+  trackerHeading.textContent = 'Tracked Projects';
+  trackerHeading.appendChild(trackerWrap);
+  form.appendChild(trackerHeading);
+  form.appendChild(submitBtn);
+  form.appendChild(formStatus);
+
+  return { form, loadTrackersOnce };
+}
+
 async function renderProjectsList(includeShipActions) {
   setLoading('Loading projects...');
   try {
@@ -125,12 +344,22 @@ async function renderProjectsList(includeShipActions) {
     h.textContent = includeShipActions ? 'Simulations' : 'Projects';
     scrollBodyContent.appendChild(h);
 
-    if (includeShipActions) {
-      const fullLink = document.createElement('a');
-      fullLink.className = 'scroll-action-btn';
-      fullLink.href = '/simulations';
-      fullLink.textContent = 'Open Full Simulations Page';
-      scrollBodyContent.appendChild(fullLink);
+    if (!includeShipActions) {
+      const toggleCreateBtn = document.createElement('button');
+      toggleCreateBtn.type = 'button';
+      toggleCreateBtn.className = 'scroll-action-btn';
+      toggleCreateBtn.textContent = '+ New Project';
+      const creator = buildCreateProjectForm(() => renderProjectsList(false));
+      toggleCreateBtn.addEventListener('click', () => {
+        const opening = creator.form.classList.contains('hidden');
+        creator.form.classList.toggle('hidden', !opening);
+        toggleCreateBtn.textContent = opening ? 'Cancel' : '+ New Project';
+        if (opening) {
+          creator.loadTrackersOnce();
+        }
+      });
+      scrollBodyContent.appendChild(toggleCreateBtn);
+      scrollBodyContent.appendChild(creator.form);
     }
 
     if (!projects.length) {
