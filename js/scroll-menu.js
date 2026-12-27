@@ -158,12 +158,26 @@ function buildCreateProjectForm(onCreated) {
   demoInput.className = 'scroll-input';
   demoInput.placeholder = 'https://you.itch.io/game';
 
+  const trackerSearch = document.createElement('input');
+  trackerSearch.type = 'search';
+  trackerSearch.className = 'scroll-input';
+  trackerSearch.placeholder = 'Search tracked projects...';
+  trackerSearch.autocomplete = 'off';
+
   const trackerWrap = document.createElement('div');
   trackerWrap.className = 'scroll-tracker-list';
   const trackerNote = document.createElement('span');
   trackerNote.className = 'scroll-list-meta';
   trackerNote.textContent = 'Loading tracked projects...';
   trackerWrap.appendChild(trackerNote);
+
+  trackerSearch.addEventListener('input', () => {
+    const q = trackerSearch.value.trim().toLowerCase();
+    for (const row of trackerWrap.querySelectorAll('.scroll-tracker-item')) {
+      const name = (row.dataset.name || '').toLowerCase();
+      row.classList.toggle('hidden', Boolean(q) && !name.includes(q));
+    }
+  });
 
   const formStatus = document.createElement('span');
   formStatus.className = 'scroll-list-meta';
@@ -215,12 +229,13 @@ function buildCreateProjectForm(onCreated) {
     for (const item of items) {
       const row = document.createElement('label');
       row.className = 'scroll-tracker-item';
+      row.dataset.name = item.name;
       const cb = document.createElement('input');
       cb.type = 'checkbox';
       cb.dataset.source = item.source;
       cb.dataset.name = item.name;
       const text = document.createElement('span');
-      text.textContent = `${item.source}: ${item.name}`;
+      text.textContent = item.name;
       row.appendChild(cb);
       row.appendChild(text);
       trackerWrap.appendChild(row);
@@ -319,6 +334,7 @@ function buildCreateProjectForm(onCreated) {
   const trackerHeading = document.createElement('div');
   trackerHeading.className = 'scroll-field-label';
   trackerHeading.textContent = 'Tracked Projects';
+  trackerHeading.appendChild(trackerSearch);
   trackerHeading.appendChild(trackerWrap);
   form.appendChild(trackerHeading);
   form.appendChild(submitBtn);
