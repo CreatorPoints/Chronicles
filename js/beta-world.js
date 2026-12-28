@@ -7,6 +7,7 @@ const dashFloatNav = document.getElementById('dashFloatNav');
 
 const WORLD_W = 9600;
 const WORLD_H = 1080;
+const WORLD_ASPECT = WORLD_W / WORLD_H;
 const MASK_SCALE = 8;
 const MASK_W = Math.floor(WORLD_W / MASK_SCALE);
 const MASK_H = Math.floor(WORLD_H / MASK_SCALE);
@@ -60,34 +61,38 @@ function buildWalkableMask(landImg) {
   if (!ctx) return null;
   ctx.drawImage(landImg, 0, 0, MASK_W, MASK_H);
   const { data } = ctx.getImageData(0, 0, MASK_W, MASK_H);
-  const mask = new Uint8Array(MASK_W * MASK_H);
-  for (let i = 0; i < MASK_W * MASK_H; i += 1) {
-    const r = data[i * 4];
-    const g = data[i * 4 + 1];
-    const b = data[i * 4 + 2];
-    const a = data[i * 4 + 3];
+  const totalPx = MASK_W * MASK_H;
+  const mask = new Uint8Array(totalPx);
+  for (let i = 0; i < totalPx; i += 1) {
+    const p = i * 4;
+    const a = data[p + 3];
     if (a < 180) {
       mask[i] = 0;
       continue;
     }
-    const isPondWater = b > 130 && b > r + 40 && g > r + 30;
-    mask[i] = isPondWater ? 0 : 1;
+    const r = data[p];
+    const g = data[p + 1];
+    const b = data[p + 2];
+    mask[i] = (b > 130 && b > r + 40 && g > r + 30) ? 0 : 1;
   }
+  canvas.width = 0;
+  canvas.height = 0;
   return mask;
 }
 
 async function preloadWorldAssets() {
   const total = WORLD_ASSETS.length;
+  let done = 0;
   let landImg = null;
-  for (let i = 0; i < total; i += 1) {
-    const asset = WORLD_ASSETS[i];
-    setLoaderProgress(asset.label, i / total);
+  setLoaderProgress(WORLD_ASSETS[0].label, 0.08);
+  await Promise.all(WORLD_ASSETS.map(async (asset) => {
     const loaded = await loadImageAsset(asset.url);
     if (asset.url.includes('land.webp')) {
       landImg = loaded;
     }
-    setLoaderProgress(asset.label, (i + 1) / total);
-  }
+    done += 1;
+    setLoaderProgress(asset.label, done / total);
+  }));
   setLoaderProgress('Building terrain collision...', 0.98);
   const walkableMask = buildWalkableMask(landImg);
   setLoaderProgress('Explore', 1);
@@ -96,40 +101,54 @@ async function preloadWorldAssets() {
 
 function initWorldController(walkableMask) {
   if (!worldScene) return;
-  const layers = Array.from(worldScene.querySelectorAll('[data-speed]'));
+  const rawLayers = Array.from(worldScene.querySelectorAll('[data-speed]'));
   const orpheus = worldScene.querySelector('.world-orpheus');
   const sprite = orpheus ? orpheus.querySelector('.world-orpheus-sprite') : null;
-  if (!layers.length || !orpheus || !sprite) return;
+  if (!rawLayers.length || !orpheus || !sprite) return;
+
+  const layers = rawLayers.map((el) => ({
+    el,
+    speed: Number(el.dataset.speed || 1),
+    lastX: NaN
+  }));
+
+  let vw = window.innerWidth || 1280;
+  let vh = window.innerHeight || WORLD_H;
+  let scale = vh / WORLD_H;
+  let maxCamX = Math.max(0, vh * WORLD_ASPECT - vw);
+  let halfSpriteW = (orpheus.offsetWidth || 140) * 0.5;
+  let spriteH = orpheus.offsetHeight || 168;
+
+  const syncMetrics = () => {
+    vw = window.innerWidth || 1280;
+    vh = window.innerHeight || WORLD_H;
+    scale = vh / WORLD_H;
+    maxCamX = Math.max(0, vh * WORLD_ASPECT - vw);
+    halfSpriteW = (orpheus.offsetWidth || 140) * 0.5;
+    spriteH = orpheus.offsetHeight || 168;
+  };
 
   const isTyping = (target) => {
-    const tag = target?.tagName?.toLowerCase();
-    return tag === 'input' || tag === 'textarea' || tag === 'select';
+    const tag = target?.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
   };
 
-  const getScale = () => (window.innerHeight || WORLD_H) / WORLD_H;
-
-  const getMaxCamX = () => {
-    const vh = window.innerHeight || WORLD_H;
-    const vw = window.innerWidth || 1920;
-    return Math.max(0, vh * (WORLD_W / WORLD_H) - vw);
-  };
-
-  const clampCam = (val) => Math.max(0, Math.min(getMaxCamX(), val));
+  const clampCam = (val) => (val < 0 ? 0 : val > maxCamX ? maxCamX : val);
 
   const isCellWalkable = (wx, wy) => {
     if (wx < 560 || wx > WORLD_W - 80 || wy < 790 || wy > WORLD_H - 16) {
       return false;
     }
     if (!walkableMask) return true;
-    const mx = Math.floor(wx / MASK_SCALE);
-    const my = Math.floor(wy / MASK_SCALE);
+    const mx = (wx / MASK_SCALE) | 0;
+    const my = (wy / MASK_SCALE) | 0;
     if (mx < 0 || mx >= MASK_W || my < 0 || my >= MASK_H) {
       return false;
     }
     return walkableMask[my * MASK_W + mx] === 1;
   };
 
-  const isWalkable = (wx, wy, dir = facing) => {
+  const isWalkable = (wx, wy, dir) => {
     const footCenterX = wx + dir * 22;
     return (
       isCellWalkable(footCenterX - 64, wy) &&
@@ -146,42 +165,80 @@ function initWorldController(walkableMask) {
   let facing = 1;
   let isWalking = false;
 
-  if (!isWalkable(playerX, playerY)) {
+  if (!isWalkable(playerX, playerY, facing)) {
     playerX = 1400;
     playerY = 940;
   }
 
-  let targetCamX = clampCam(playerX * getScale() - (window.innerWidth || 1280) * 0.5);
+  let targetCamX = clampCam(playerX * scale - vw * 0.5);
   let currentCamX = targetCamX;
   let manualPan = false;
-  let rafId = null;
+  let rafId = 0;
+  let resizeRafId = 0;
   let lastTs = 0;
+  let lastScreenX = NaN;
+  let lastScreenY = NaN;
+  let lastFacing = 0;
+  let lastWalking = false;
+  let lastLogicX = NaN;
+  let lastLogicY = NaN;
+
+  const hasAudio = Boolean(window.worldAudio && typeof window.worldAudio.update === 'function');
+  const hasGrass = Boolean(window.worldGrass && typeof window.worldGrass.update === 'function');
+  const hasJoystick = Boolean(window.worldJoystick && typeof window.worldJoystick.getVector === 'function');
 
   const render = () => {
-    const scale = getScale();
-    for (const layer of layers) {
-      const speed = Number(layer.dataset.speed || 1);
-      const offsetX = -(currentCamX * speed);
-      layer.style.transform = `translate3d(${offsetX.toFixed(1)}px, 0, 0)`;
+    for (let i = 0; i < layers.length; i += 1) {
+      const layer = layers[i];
+      const offsetX = Math.round(-(currentCamX * layer.speed) * 10) * 0.1;
+      if (offsetX !== layer.lastX) {
+        layer.lastX = offsetX;
+        layer.el.style.transform = `translate3d(${offsetX}px, 0, 0)`;
+      }
     }
-    const spriteW = orpheus.offsetWidth || 140;
-    const spriteH = orpheus.offsetHeight || 168;
-    const screenX = playerX * scale - spriteW / 2;
-    const screenY = playerY * scale - spriteH;
-    orpheus.style.transform = `translate3d(${screenX.toFixed(1)}px, ${screenY.toFixed(1)}px, 0)`;
-    sprite.style.transform = `scaleX(${facing})`;
-    orpheus.classList.toggle('is-walking', isWalking);
-    if (window.worldAudio && typeof window.worldAudio.update === 'function') {
-      window.worldAudio.update(playerX);
+    const screenX = Math.round((playerX * scale - halfSpriteW) * 10) * 0.1;
+    const screenY = Math.round((playerY * scale - spriteH) * 10) * 0.1;
+    if (screenX !== lastScreenX || screenY !== lastScreenY) {
+      lastScreenX = screenX;
+      lastScreenY = screenY;
+      orpheus.style.transform = `translate3d(${screenX}px, ${screenY}px, 0)`;
     }
-    if (window.worldGrass && typeof window.worldGrass.update === 'function') {
-      window.worldGrass.update(playerX, playerY);
+    if (facing !== lastFacing) {
+      lastFacing = facing;
+      sprite.style.transform = `scaleX(${facing})`;
+    }
+    if (isWalking !== lastWalking) {
+      lastWalking = isWalking;
+      orpheus.classList.toggle('is-walking', isWalking);
+    }
+    if (playerX !== lastLogicX || playerY !== lastLogicY) {
+      const xChanged = playerX !== lastLogicX;
+      lastLogicX = playerX;
+      lastLogicY = playerY;
+      if (xChanged && hasAudio) {
+        window.worldAudio.update(playerX);
+      }
+      if (hasGrass) {
+        window.worldGrass.update(playerX, playerY);
+      }
     }
   };
 
+  const stopLoop = () => {
+    if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    lastTs = 0;
+  };
+
   const tick = (ts) => {
+    if (document.hidden) {
+      stopLoop();
+      return;
+    }
     if (!lastTs) lastTs = ts;
-    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    const dt = Math.min(0.05, (ts - lastTs) * 0.001);
     lastTs = ts;
 
     let dx = 0;
@@ -190,10 +247,12 @@ function initWorldController(walkableMask) {
     if (keys.has('KeyD') || keys.has('ArrowRight')) dx += 1;
     if (keys.has('KeyW') || keys.has('ArrowUp')) dy -= 1;
     if (keys.has('KeyS') || keys.has('ArrowDown')) dy += 1;
-    const joy = window.worldJoystick ? window.worldJoystick.getVector() : { x: 0, y: 0 };
-    if (joy.x !== 0 || joy.y !== 0) {
-      dx += joy.x;
-      dy += joy.y;
+    if (hasJoystick) {
+      const joy = window.worldJoystick.getVector();
+      if (joy.x !== 0 || joy.y !== 0) {
+        dx += joy.x;
+        dy += joy.y;
+      }
     }
 
     const moving = dx !== 0 || dy !== 0;
@@ -205,23 +264,23 @@ function initWorldController(walkableMask) {
       if (dx < 0) facing = -1;
       else if (dx > 0) facing = 1;
 
-      const speedX = 360;
-      const speedY = 230;
-      const nextX = playerX + dx * speedX * dt;
-      const nextY = playerY + dy * speedY * dt;
-
-      if (isWalkable(nextX, playerY)) {
-        playerX = nextX;
+      if (dx !== 0) {
+        const nextX = playerX + dx * 360 * dt;
+        if (isWalkable(nextX, playerY, facing)) {
+          playerX = nextX;
+        }
       }
-      if (isWalkable(playerX, nextY)) {
-        playerY = nextY;
+      if (dy !== 0) {
+        const nextY = playerY + dy * 230 * dt;
+        if (isWalkable(playerX, nextY, facing)) {
+          playerY = nextY;
+        }
       }
     }
     isWalking = moving;
 
     if (!manualPan) {
-      const vw = window.innerWidth || 1280;
-      targetCamX = clampCam(playerX * getScale() - vw * 0.5);
+      targetCamX = clampCam(playerX * scale - vw * 0.5);
     }
 
     currentCamX += (targetCamX - currentCamX) * 0.16;
@@ -236,12 +295,12 @@ function initWorldController(walkableMask) {
       rafId = window.requestAnimationFrame(tick);
     } else {
       lastTs = 0;
-      rafId = null;
+      rafId = 0;
     }
   };
 
   const ensureLoop = () => {
-    if (!rafId) {
+    if (!rafId && !document.hidden) {
       lastTs = 0;
       rafId = window.requestAnimationFrame(tick);
     }
@@ -259,10 +318,12 @@ function initWorldController(walkableMask) {
 
   window.addEventListener('keydown', (event) => {
     if (isTyping(event.target)) return;
-    if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) {
+    if (event.code === 'KeyW' || event.code === 'KeyA' || event.code === 'KeyS' || event.code === 'KeyD' || event.code === 'ArrowUp' || event.code === 'ArrowDown' || event.code === 'ArrowLeft' || event.code === 'ArrowRight') {
       event.preventDefault();
-      keys.add(event.code);
-      ensureLoop();
+      if (!keys.has(event.code)) {
+        keys.add(event.code);
+        ensureLoop();
+      }
     }
   });
 
@@ -287,7 +348,7 @@ function initWorldController(walkableMask) {
 
   worldScene.addEventListener('pointerdown', (event) => {
     if (window.worldJoystick && window.worldJoystick.isJoystickPointer(event.pointerId)) return;
-    if (event.pointerType === 'touch' && event.clientX <= window.innerWidth * 0.5) return;
+    if (event.pointerType === 'touch' && event.clientX <= vw * 0.5) return;
     dragging = true;
     lastPointerX = event.clientX;
     worldScene.classList.add('is-dragging');
@@ -306,19 +367,30 @@ function initWorldController(walkableMask) {
     worldScene.classList.remove('is-dragging');
   };
 
-  window.addEventListener('pointerup', endDrag);
-  window.addEventListener('pointercancel', endDrag);
+  window.addEventListener('pointerup', endDrag, { passive: true });
+  window.addEventListener('pointercancel', endDrag, { passive: true });
 
   window.addEventListener('resize', () => {
-    targetCamX = clampCam(targetCamX);
-    currentCamX = clampCam(currentCamX);
-    render();
+    if (resizeRafId) return;
+    resizeRafId = window.requestAnimationFrame(() => {
+      resizeRafId = 0;
+      syncMetrics();
+      targetCamX = clampCam(targetCamX);
+      currentCamX = clampCam(currentCamX);
+      for (let i = 0; i < layers.length; i += 1) {
+        layers[i].lastX = NaN;
+      }
+      lastScreenX = NaN;
+      lastScreenY = NaN;
+      render();
+    });
   }, { passive: true });
 
   document.addEventListener('visibilitychange', () => {
     document.body.classList.toggle('is-page-hidden', document.hidden);
     if (document.hidden) {
       keys.clear();
+      stopLoop();
     }
   });
 

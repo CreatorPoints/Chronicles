@@ -197,6 +197,19 @@ body.is-organiser .dash-ribbon-btn {
   z-index: 120;
 }
 
+body[data-beta-world="true"] .world-scene {
+  contain: strict;
+}
+
+body[data-beta-world="true"] .world-pano-layer,
+body[data-beta-world="true"] .world-actor-track {
+  contain: layout style;
+}
+
+body[data-beta-world="true"] .world-grass-clump {
+  contain: layout style paint;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .world-orpheus-sprite,
   .world-grass-clump {
