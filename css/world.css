@@ -230,6 +230,15 @@ body[data-beta-world="true"] .world-grass-clump {
   contain: layout style paint;
 }
 
+.world-tile-img {
+  position: absolute;
+  top: 0;
+  width: 20.02%;
+  height: 100%;
+  max-width: none;
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .world-orpheus-sprite,
   .world-grass-clump {

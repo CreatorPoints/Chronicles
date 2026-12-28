@@ -9,23 +9,37 @@ const dashFloatNav = document.getElementById('dashFloatNav');
 const WORLD_W = 9600;
 const WORLD_H = 1080;
 const WORLD_ASPECT = WORLD_W / WORLD_H;
+const TILE_W = 1920;
+const TILE_COUNT = 5;
+const TILE_CULL_PAD = 160;
 const MASK_SCALE = 8;
 const MASK_W = Math.floor(WORLD_W / MASK_SCALE);
 const MASK_H = Math.floor(WORLD_H / MASK_SCALE);
+const MASK_TILE_W = Math.floor(TILE_W / MASK_SCALE);
 
-const WORLD_ASSETS = [
-  { url: '/assets/world/bg-static/sky.webp', label: 'Painting the sky...' },
-  { url: '/assets/world/bg-static/cloud.webp', label: 'Drifting the clouds...' },
-  { url: '/assets/world/bg-static/sea.webp', label: 'Raising the sea...' },
-  { url: '/assets/world/bg-static/layer-3.webp', label: 'Layering the deep woods...' },
-  { url: '/assets/world/bg-static/layer-2.webp?v=2', label: 'Sprouting the back woods...' },
-  { url: '/assets/world/bg-static/layer-0.webp?v=2', label: 'Growing the distant forest...' },
-  { url: '/assets/world/bg-static/layer-1.webp', label: 'Planting the trees...' },
-  { url: '/assets/world/bg-static/village.webp', label: 'Building the village...' },
-  { url: '/assets/world/bg-static/land.webp?v=2', label: 'Shaping the island...' },
-  { url: '/assets/world/bg-static/ground-extras.webp', label: 'Growing the grass...' },
-  { url: '/assets/orpheus-walk.png?v=2', label: 'Waking Orpheus...' }
-];
+const TILE_MANIFEST = {
+  sky: [0, 1, 2, 3, 4],
+  cloud: [0, 1, 2, 3, 4],
+  sea: [0],
+  'layer-3': [1, 2, 3, 4],
+  'layer-2': [1, 2, 3, 4],
+  'layer-1': [0, 1, 2, 3],
+  'layer-0': [0, 1, 2, 3, 4],
+  village: [3, 4],
+  land: [0, 1, 2, 3, 4]
+};
+
+const LAYER_LABELS = {
+  sky: 'Painting the sky...',
+  cloud: 'Drifting the clouds...',
+  sea: 'Raising the sea...',
+  'layer-3': 'Layering the deep woods...',
+  'layer-2': 'Sprouting the back woods...',
+  'layer-1': 'Planting the trees...',
+  'layer-0': 'Growing the distant forest...',
+  village: 'Building the village...',
+  land: 'Shaping the island...'
+};
 
 function setLoaderProgress(text, fraction) {
   if (worldLoaderStatus) {
@@ -53,21 +67,25 @@ function loadImageAsset(url) {
   });
 }
 
-function buildWalkableMask(landImg) {
-  if (!landImg) return null;
+function buildWalkableMaskFromTiles(landTiles) {
+  if (!landTiles.length) return null;
   const canvas = document.createElement('canvas');
   canvas.width = MASK_W;
   canvas.height = MASK_H;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) return null;
-  ctx.drawImage(landImg, 0, 0, MASK_W, MASK_H);
+  for (let i = 0; i < landTiles.length; i += 1) {
+    const entry = landTiles[i];
+    if (entry && entry.img) {
+      ctx.drawImage(entry.img, entry.index * MASK_TILE_W, 0, MASK_TILE_W, MASK_H);
+    }
+  }
   const { data } = ctx.getImageData(0, 0, MASK_W, MASK_H);
   const totalPx = MASK_W * MASK_H;
   const mask = new Uint8Array(totalPx);
   for (let i = 0; i < totalPx; i += 1) {
     const p = i * 4;
-    const a = data[p + 3];
-    if (a < 180) {
+    if (data[p + 3] < 180) {
       mask[i] = 0;
       continue;
     }
@@ -81,41 +99,78 @@ function buildWalkableMask(landImg) {
   return mask;
 }
 
-async function preloadWorldAssets() {
-  const total = WORLD_ASSETS.length;
+async function preloadWorldTiles() {
+  const jobs = [];
+  for (const [layer, indices] of Object.entries(TILE_MANIFEST)) {
+    for (const index of indices) {
+      jobs.push({ layer, index, url: `/assets/world/tiles/${layer}/${index}.webp`, label: LAYER_LABELS[layer] || 'Loading world...' });
+    }
+  }
+  jobs.push({ layer: '_extra', index: 0, url: '/assets/world/bg-static/ground-extras.webp', label: 'Growing the grass...' });
+  jobs.push({ layer: '_extra', index: 1, url: '/assets/orpheus-walk.png?v=2', label: 'Waking Orpheus...' });
+
+  const total = jobs.length;
   let done = 0;
-  let landImg = null;
-  setLoaderProgress(WORLD_ASSETS[0].label, 0.08);
-  await Promise.all(WORLD_ASSETS.map(async (asset) => {
-    const loaded = await loadImageAsset(asset.url);
-    if (asset.url.includes('land.webp')) {
-      landImg = loaded;
+  const landTiles = [];
+  setLoaderProgress('Loading world tiles...', 0.06);
+
+  await Promise.all(jobs.map(async (job) => {
+    const img = await loadImageAsset(job.url);
+    if (job.layer === 'land' && img) {
+      landTiles.push({ index: job.index, img });
     }
     done += 1;
-    setLoaderProgress(asset.label, done / total);
+    setLoaderProgress(job.label, done / total);
   }));
+
   setLoaderProgress('Building terrain collision...', 0.98);
-  const walkableMask = buildWalkableMask(landImg);
+  const walkableMask = buildWalkableMaskFromTiles(landTiles);
   setLoaderProgress('Explore', 1);
   return { walkableMask };
 }
 
+function mountTileLayers(scene) {
+  const hosts = scene.querySelectorAll('[data-tile-layer]');
+  const tiledLayers = [];
+  for (const host of hosts) {
+    const name = host.dataset.tileLayer;
+    const indices = TILE_MANIFEST[name] || [];
+    const frag = document.createDocumentFragment();
+    const tiles = [];
+    for (const idx of indices) {
+      const img = document.createElement('img');
+      img.src = `/assets/world/tiles/${name}/${idx}.webp`;
+      img.alt = '';
+      img.decoding = 'async';
+      img.className = 'world-tile-img';
+      img.style.left = `${idx * 20}%`;
+      frag.appendChild(img);
+      tiles.push({ el: img, idx, visible: true });
+    }
+    host.appendChild(frag);
+    tiledLayers.push({ el: host, speed: Number(host.dataset.speed || 1), lastX: NaN, tiles });
+  }
+  return tiledLayers;
+}
+
 function initWorldController(walkableMask) {
   if (!worldScene) return;
-  const rawLayers = Array.from(worldScene.querySelectorAll('[data-speed]'));
-  const orpheus = worldScene.querySelector('.world-orpheus');
-  const sprite = orpheus ? orpheus.querySelector('.world-orpheus-sprite') : null;
-  if (!rawLayers.length || !orpheus || !sprite) return;
-
-  const layers = rawLayers.map((el) => ({
+  const tiledLayers = mountTileLayers(worldScene);
+  const extraLayers = Array.from(worldScene.querySelectorAll('[data-speed]:not([data-tile-layer])')).map((el) => ({
     el,
     speed: Number(el.dataset.speed || 1),
-    lastX: NaN
+    lastX: NaN,
+    tiles: null
   }));
+  const layers = tiledLayers.concat(extraLayers);
+  const orpheus = worldScene.querySelector('.world-orpheus');
+  const sprite = orpheus ? orpheus.querySelector('.world-orpheus-sprite') : null;
+  if (!layers.length || !orpheus || !sprite) return;
 
   let vw = window.innerWidth || 1280;
   let vh = window.innerHeight || WORLD_H;
   let scale = vh / WORLD_H;
+  let tilePxW = TILE_W * scale;
   let maxCamX = Math.max(0, vh * WORLD_ASPECT - vw);
   let halfSpriteW = (orpheus.offsetWidth || 140) * 0.5;
   let spriteH = orpheus.offsetHeight || 168;
@@ -124,6 +179,7 @@ function initWorldController(walkableMask) {
     vw = window.innerWidth || 1280;
     vh = window.innerHeight || WORLD_H;
     scale = vh / WORLD_H;
+    tilePxW = TILE_W * scale;
     maxCamX = Math.max(0, vh * WORLD_ASPECT - vw);
     halfSpriteW = (orpheus.offsetWidth || 140) * 0.5;
     spriteH = orpheus.offsetHeight || 168;
@@ -188,6 +244,23 @@ function initWorldController(walkableMask) {
   const hasGrass = Boolean(window.worldGrass && typeof window.worldGrass.update === 'function');
   const hasJoystick = Boolean(window.worldJoystick && typeof window.worldJoystick.getVector === 'function');
 
+  const updateTileVisibility = (layer, offsetX) => {
+    const tiles = layer.tiles;
+    if (!tiles) return;
+    const minVisible = -TILE_CULL_PAD;
+    const maxVisible = vw + TILE_CULL_PAD;
+    for (let j = 0; j < tiles.length; j += 1) {
+      const tile = tiles[j];
+      const left = offsetX + tile.idx * tilePxW;
+      const right = left + tilePxW;
+      const show = right >= minVisible && left <= maxVisible;
+      if (show !== tile.visible) {
+        tile.visible = show;
+        tile.el.style.display = show ? '' : 'none';
+      }
+    }
+  };
+
   const render = () => {
     for (let i = 0; i < layers.length; i += 1) {
       const layer = layers[i];
@@ -195,6 +268,7 @@ function initWorldController(walkableMask) {
       if (offsetX !== layer.lastX) {
         layer.lastX = offsetX;
         layer.el.style.transform = `translate3d(${offsetX}px, 0, 0)`;
+        updateTileVisibility(layer, offsetX);
       }
     }
     const screenX = Math.round((playerX * scale - halfSpriteW) * 10) * 0.1;
@@ -405,7 +479,7 @@ async function showBetaWorld(data) {
   }
   document.body.classList.add('is-authenticated');
 
-  const { walkableMask } = await preloadWorldAssets();
+  const { walkableMask } = await preloadWorldTiles();
 
   if (worldScene) {
     worldScene.classList.remove('hidden');
