@@ -2,6 +2,7 @@ const GRASS_SHEET_W = 7301;
 const GRASS_SHEET_H = 355;
 const GRASS_WORLD_W = 9600;
 const GRASS_WORLD_H = 1080;
+const GRASS_NEAR_PAD_X = 110;
 
 const GRASS_CLUMPS = [
   { x: 0, y: 136, w: 234, h: 146, wx: 2299, wy: 843, dur: 3.6, delay: 0.0 },
@@ -20,9 +21,14 @@ const GRASS_CLUMPS = [
   { x: 7055, y: 207, w: 246, h: 137, wx: 9354, wy: 914, dur: 3.6, delay: -1.1 }
 ];
 
-function initWorldGrass() {
-  const host = document.querySelector('[data-grass-layer]');
-  if (!host) return;
+function createWorldGrassController() {
+  const backHost = document.querySelector('[data-grass-back]');
+  const frontHost = document.querySelector('[data-grass-front]');
+  if (!backHost || !frontHost) {
+    return { update: () => {} };
+  }
+
+  const items = [];
   const frag = document.createDocumentFragment();
   for (const c of GRASS_CLUMPS) {
     const el = document.createElement('div');
@@ -38,8 +44,32 @@ function initWorldGrass() {
     el.style.animationDuration = `${c.dur}s`;
     el.style.animationDelay = `${c.delay}s`;
     frag.appendChild(el);
+    items.push({
+      el,
+      minX: c.wx - GRASS_NEAR_PAD_X,
+      maxX: c.wx + c.w + GRASS_NEAR_PAD_X,
+      baseY: c.wy + c.h,
+      isBack: false
+    });
   }
-  host.appendChild(frag);
+  frontHost.appendChild(frag);
+
+  const update = (playerX, playerY) => {
+    for (const item of items) {
+      const isNear = playerX >= item.minX && playerX <= item.maxX;
+      const shouldBeBack = isNear && playerY > item.baseY;
+      if (shouldBeBack !== item.isBack) {
+        item.isBack = shouldBeBack;
+        if (shouldBeBack) {
+          backHost.appendChild(item.el);
+        } else {
+          frontHost.appendChild(item.el);
+        }
+      }
+    }
+  };
+
+  return { update };
 }
 
-initWorldGrass();
+window.worldGrass = createWorldGrassController();

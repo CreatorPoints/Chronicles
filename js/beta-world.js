@@ -174,6 +174,9 @@ function initWorldController(walkableMask) {
     if (window.worldAudio && typeof window.worldAudio.update === 'function') {
       window.worldAudio.update(playerX);
     }
+    if (window.worldGrass && typeof window.worldGrass.update === 'function') {
+      window.worldGrass.update(playerX, playerY);
+    }
   };
 
   const tick = (ts) => {
