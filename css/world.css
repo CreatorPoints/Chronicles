@@ -62,6 +62,26 @@
   line-height: 1.35;
 }
 
+.world-explore-btn {
+  margin-top: 6px;
+  padding: 12px 34px;
+  border-radius: 9999px;
+  border: 2px solid #ffeb3b;
+  background: #ffeb3b;
+  color: #0b192c;
+  font-family: 'DynaPuff', cursive;
+  font-size: 20px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.world-explore-btn:hover,
+.world-explore-btn:focus-visible {
+  background: transparent;
+  color: #ffeb3b;
+  outline: none;
+}
+
 .world-scene {
   position: fixed;
   inset: 0;

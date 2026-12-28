@@ -4,6 +4,7 @@ const worldScene = document.getElementById('worldScene');
 const worldLoader = document.getElementById('worldLoader');
 const worldLoaderStatus = document.getElementById('worldLoaderStatus');
 const worldLoaderFill = document.getElementById('worldLoaderFill');
+const worldExploreBtn = document.getElementById('worldExploreBtn');
 const dashFloatNav = document.getElementById('dashFloatNav');
 const countdownDays = document.getElementById('countdownDays');
 const countdownHours = document.getElementById('countdownHours');
@@ -395,7 +396,18 @@ async function showOrganiserWorld(data) {
   }
   initWorldController(walkableMask);
 
-  await new Promise((resolve) => window.setTimeout(resolve, 2000));
+  if (worldLoaderStatus) {
+    worldLoaderStatus.classList.add('hidden');
+  }
+  if (worldLoaderFill && worldLoaderFill.parentElement) {
+    worldLoaderFill.parentElement.classList.add('hidden');
+  }
+  if (worldExploreBtn) {
+    worldExploreBtn.classList.remove('hidden');
+    await new Promise((resolve) => {
+      worldExploreBtn.addEventListener('click', resolve, { once: true });
+    });
+  }
 
   if (worldLoader) {
     worldLoader.classList.add('is-fading');
