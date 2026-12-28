@@ -8,7 +8,6 @@ const dashFloatNav = document.getElementById('dashFloatNav');
 
 const WORLD_W = 9600;
 const WORLD_H = 1080;
-const WORLD_ASPECT = WORLD_W / WORLD_H;
 const TILE_W = 1920;
 const TILE_COUNT = 5;
 const TILE_CULL_PAD = 160;
@@ -169,21 +168,40 @@ function initWorldController(walkableMask) {
 
   let vw = window.innerWidth || 1280;
   let vh = window.innerHeight || WORLD_H;
-  let scale = vh / WORLD_H;
-  let tilePxW = TILE_W * scale;
-  let maxCamX = Math.max(0, vh * WORLD_ASPECT - vw);
+  let tilePxW = Math.max(1, Math.round(vh * (TILE_W / WORLD_H)));
+  let totalLayerPxW = tilePxW * TILE_COUNT;
+  let scale = tilePxW / TILE_W;
+  let maxCamX = Math.max(0, totalLayerPxW - vw);
   let halfSpriteW = (orpheus.offsetWidth || 140) * 0.5;
   let spriteH = orpheus.offsetHeight || 168;
+
+  const syncTileGeometry = () => {
+    for (let i = 0; i < layers.length; i += 1) {
+      const layer = layers[i];
+      layer.el.style.width = `${totalLayerPxW}px`;
+      if (layer.tiles) {
+        for (let j = 0; j < layer.tiles.length; j += 1) {
+          const tile = layer.tiles[j];
+          tile.el.style.left = `${tile.idx * tilePxW}px`;
+          tile.el.style.width = `${tilePxW}px`;
+        }
+      }
+    }
+  };
 
   const syncMetrics = () => {
     vw = window.innerWidth || 1280;
     vh = window.innerHeight || WORLD_H;
-    scale = vh / WORLD_H;
-    tilePxW = TILE_W * scale;
-    maxCamX = Math.max(0, vh * WORLD_ASPECT - vw);
+    tilePxW = Math.max(1, Math.round(vh * (TILE_W / WORLD_H)));
+    totalLayerPxW = tilePxW * TILE_COUNT;
+    scale = tilePxW / TILE_W;
+    maxCamX = Math.max(0, totalLayerPxW - vw);
     halfSpriteW = (orpheus.offsetWidth || 140) * 0.5;
     spriteH = orpheus.offsetHeight || 168;
+    syncTileGeometry();
   };
+
+  syncTileGeometry();
 
   const isTyping = (target) => {
     const tag = target?.tagName;
@@ -264,7 +282,7 @@ function initWorldController(walkableMask) {
   const render = () => {
     for (let i = 0; i < layers.length; i += 1) {
       const layer = layers[i];
-      const offsetX = Math.round(-(currentCamX * layer.speed) * 10) * 0.1;
+      const offsetX = Math.round(-(currentCamX * layer.speed));
       if (offsetX !== layer.lastX) {
         layer.lastX = offsetX;
         layer.el.style.transform = `translate3d(${offsetX}px, 0, 0)`;
