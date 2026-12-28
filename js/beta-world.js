@@ -171,7 +171,8 @@ function initWorldController(walkableMask) {
   let tilePxW = Math.max(1, Math.round(vh * (TILE_W / WORLD_H)));
   let totalLayerPxW = tilePxW * TILE_COUNT;
   let scale = tilePxW / TILE_W;
-  let maxCamX = Math.max(0, totalLayerPxW - vw);
+  const VILLAGE_LOCK_X = 5680;
+  let maxCamX = Math.max(0, Math.min(totalLayerPxW - vw, Math.round((VILLAGE_LOCK_X + 520) * scale) - vw));
   let halfSpriteW = (orpheus.offsetWidth || 140) * 0.5;
   let spriteH = orpheus.offsetHeight || 168;
 
@@ -195,7 +196,7 @@ function initWorldController(walkableMask) {
     tilePxW = Math.max(1, Math.round(vh * (TILE_W / WORLD_H)));
     totalLayerPxW = tilePxW * TILE_COUNT;
     scale = tilePxW / TILE_W;
-    maxCamX = Math.max(0, totalLayerPxW - vw);
+    maxCamX = Math.max(0, Math.min(totalLayerPxW - vw, Math.round((VILLAGE_LOCK_X + 520) * scale) - vw));
     halfSpriteW = (orpheus.offsetWidth || 140) * 0.5;
     spriteH = orpheus.offsetHeight || 168;
     syncTileGeometry();
@@ -211,7 +212,7 @@ function initWorldController(walkableMask) {
   const clampCam = (val) => (val < 0 ? 0 : val > maxCamX ? maxCamX : val);
 
   const isCellWalkable = (wx, wy) => {
-    if (wx < 560 || wx > WORLD_W - 80 || wy < 790 || wy > WORLD_H - 16) {
+    if (wx < 560 || wx > VILLAGE_LOCK_X || wy < 790 || wy > WORLD_H - 16) {
       return false;
     }
     if (!walkableMask) return true;
