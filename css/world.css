@@ -233,7 +233,7 @@ body[data-beta-world="true"] .world-grass-clump {
 .world-tile-img {
   position: absolute;
   top: 0;
-  width: 20.02%;
+  width: 20%;
   height: 100%;
   max-width: none;
   pointer-events: none;
