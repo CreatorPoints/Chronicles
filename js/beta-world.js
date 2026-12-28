@@ -21,6 +21,7 @@ const WORLD_ASSETS = [
   { url: '/assets/world/bg-static/layer-1.webp', label: 'Planting the trees...' },
   { url: '/assets/world/bg-static/village.webp', label: 'Building the village...' },
   { url: '/assets/world/bg-static/land.webp?v=2', label: 'Shaping the island...' },
+  { url: '/assets/world/bg-animated/ground-extras.webp', label: 'Animating the grass...' },
   { url: '/assets/orpheus-walk.png?v=2', label: 'Waking Orpheus...' }
 ];
 
