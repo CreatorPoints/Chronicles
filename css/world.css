@@ -116,14 +116,29 @@
   transform: translate3d(0, 0, 0);
 }
 
-.world-ground-extras {
+.world-grass-clump {
   position: absolute;
-  left: 23.1771%;
-  top: 64.0741%;
-  width: 76.8229%;
-  height: 34.2593%;
-  max-width: none;
+  background-image: url('/assets/world/bg-static/ground-extras.webp');
+  background-repeat: no-repeat;
+  transform-origin: 50% 100%;
+  animation: grassWindSway 3.6s ease-in-out infinite;
   pointer-events: none;
+}
+
+body.is-page-hidden .world-grass-clump {
+  animation-play-state: paused;
+}
+
+@keyframes grassWindSway {
+  0%, 100% {
+    transform: skewX(-4deg);
+  }
+  35% {
+    transform: skewX(6deg);
+  }
+  70% {
+    transform: skewX(1.5deg);
+  }
 }
 
 .world-actor-track {
@@ -183,7 +198,8 @@ body.is-organiser .dash-ribbon-btn {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .world-orpheus-sprite {
+  .world-orpheus-sprite,
+  .world-grass-clump {
     animation: none;
   }
 }
