@@ -217,16 +217,16 @@ body.is-organiser .dash-ribbon-btn {
   z-index: 120;
 }
 
-body[data-beta-world="true"] .world-scene {
+.world-scene {
   contain: strict;
 }
 
-body[data-beta-world="true"] .world-pano-layer,
-body[data-beta-world="true"] .world-actor-track {
+.world-pano-layer,
+.world-actor-track {
   contain: layout style;
 }
 
-body[data-beta-world="true"] .world-grass-clump {
+.world-grass-clump {
   contain: layout style paint;
 }
 
