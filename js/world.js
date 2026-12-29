@@ -275,6 +275,8 @@ function initWorldController(walkableMask) {
     );
   };
 
+  const isIntroActive = () => document.body.classList.contains('is-intro-active');
+
   const keys = new Set();
   let playerX = 1280;
   let playerY = 920;
@@ -289,6 +291,8 @@ function initWorldController(walkableMask) {
   let targetCamX = clampCam(playerX * scale - vw * 0.5);
   let currentCamX = targetCamX;
   let manualPan = false;
+  let dragging = false;
+  let lastPointerX = 0;
   let rafId = 0;
   let resizeRafId = 0;
   let lastTs = 0;
@@ -366,8 +370,38 @@ function initWorldController(walkableMask) {
     lastTs = 0;
   };
 
+  const updateIntroZoomOrigin = () => {
+    const focusX = Math.max(0, Math.min(vw, currentCamX * -1 + playerX * scale));
+    const focusY = Math.max(0, Math.min(vh, playerY * scale - spriteH * 0.55));
+    worldScene.style.transformOrigin = `${Math.round(focusX)}px ${Math.round(focusY)}px`;
+  };
+
+  const applyIntroState = () => {
+    const active = isIntroActive();
+    if (active) {
+      keys.clear();
+      isWalking = false;
+      manualPan = false;
+      dragging = false;
+      worldScene.classList.remove('is-dragging');
+      facing = -1;
+      if (isWalkable(820, 920, -1)) {
+        playerX = 820;
+        playerY = 920;
+      }
+      targetCamX = clampCam(playerX * scale - vw * 0.5);
+      currentCamX = targetCamX;
+      lastScreenX = NaN;
+      lastScreenY = NaN;
+      render();
+      updateIntroZoomOrigin();
+    } else {
+      updateIntroZoomOrigin();
+    }
+  };
+
   const tick = (ts) => {
-    if (document.hidden) {
+    if (document.hidden || isIntroActive()) {
       stopLoop();
       return;
     }
@@ -434,7 +468,7 @@ function initWorldController(walkableMask) {
   };
 
   const ensureLoop = () => {
-    if (!rafId && !document.hidden) {
+    if (!rafId && !document.hidden && !isIntroActive()) {
       lastTs = 0;
       rafId = window.requestAnimationFrame(tick);
     }
@@ -451,7 +485,7 @@ function initWorldController(walkableMask) {
   };
 
   window.addEventListener('keydown', (event) => {
-    if (isTyping(event.target)) return;
+    if (isIntroActive() || isTyping(event.target)) return;
     if (event.code === 'KeyW' || event.code === 'KeyA' || event.code === 'KeyS' || event.code === 'KeyD' || event.code === 'ArrowUp' || event.code === 'ArrowDown' || event.code === 'ArrowLeft' || event.code === 'ArrowRight') {
       event.preventDefault();
       if (!keys.has(event.code)) {
@@ -470,6 +504,7 @@ function initWorldController(walkableMask) {
   });
 
   worldScene.addEventListener('wheel', (event) => {
+    if (isIntroActive()) return;
     const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
     if (delta !== 0) {
       event.preventDefault();
@@ -477,10 +512,8 @@ function initWorldController(walkableMask) {
     }
   }, { passive: false });
 
-  let dragging = false;
-  let lastPointerX = 0;
-
   worldScene.addEventListener('pointerdown', (event) => {
+    if (isIntroActive()) return;
     if (window.worldJoystick && window.worldJoystick.isJoystickPointer(event.pointerId)) return;
     if (event.pointerType === 'touch' && event.clientX <= vw * 0.5) return;
     dragging = true;
@@ -517,6 +550,9 @@ function initWorldController(walkableMask) {
       lastScreenX = NaN;
       lastScreenY = NaN;
       render();
+      if (isIntroActive()) {
+        updateIntroZoomOrigin();
+      }
     });
   }, { passive: true });
 
@@ -528,7 +564,17 @@ function initWorldController(walkableMask) {
     }
   });
 
+  if (typeof MutationObserver === 'function') {
+    const introObserver = new MutationObserver(() => {
+      applyIntroState();
+    });
+    introObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
+
   render();
+  if (isIntroActive()) {
+    applyIntroState();
+  }
 }
 
 function isOrganiserSession(data) {
