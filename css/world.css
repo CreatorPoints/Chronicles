@@ -201,12 +201,12 @@ body.is-page-hidden .world-orpheus.is-walking .world-orpheus-sprite {
 }
 
 body:not([data-beta-world="true"]) .world-orpheus {
-  width: clamp(112px, 13.5vw, 198px);
-  aspect-ratio: 456 / 414;
+  width: clamp(100px, 12vw, 180px);
+  aspect-ratio: 307 / 415;
 }
 
 body:not([data-beta-world="true"]) .world-orpheus-sprite {
-  background-image: url('/assets/orpheus-walk-v3.webp');
+  background-image: url('/assets/orpheus-walk-v3.webp?v=2');
   background-size: 1500% 100%;
 }
 
