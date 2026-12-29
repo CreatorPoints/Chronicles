@@ -148,7 +148,7 @@ async function preloadWorldTiles() {
     }
   }
   jobs.push({ layer: '_extra', index: 0, url: '/assets/world/bg-static/ground-extras.webp', label: 'Growing the grass...' });
-  jobs.push({ layer: '_extra', index: 1, url: '/assets/orpheus-walk-v3.webp?v=2', label: 'Waking Orpheus...' });
+  jobs.push({ layer: '_extra', index: 1, url: '/assets/orpheus-walk-v3.webp?v=3', label: 'Waking Orpheus...' });
 
   const total = jobs.length;
   let done = 0;

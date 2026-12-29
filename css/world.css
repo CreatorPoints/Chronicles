@@ -206,12 +206,12 @@ body:not([data-beta-world="true"]) .world-orpheus {
 }
 
 body:not([data-beta-world="true"]) .world-orpheus-sprite {
-  background-image: url('/assets/orpheus-walk-v3.webp?v=2');
-  background-size: 1500% 100%;
+  background-image: url('/assets/orpheus-walk-v3.webp?v=3');
+  background-size: 1400% 100%;
 }
 
 body:not([data-beta-world="true"]) .world-orpheus.is-walking .world-orpheus-sprite {
-  animation: orpheusWalkV3 1.1s steps(15) infinite;
+  animation: orpheusWalkV3 0.95s steps(14) infinite;
 }
 
 body:not([data-beta-world="true"]).is-page-hidden .world-orpheus.is-walking .world-orpheus-sprite {
@@ -223,7 +223,7 @@ body:not([data-beta-world="true"]).is-page-hidden .world-orpheus.is-walking .wor
     background-position: 0% 0;
   }
   to {
-    background-position: 107.1429% 0;
+    background-position: 107.6923% 0;
   }
 }
 
