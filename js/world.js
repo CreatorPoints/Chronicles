@@ -303,6 +303,52 @@ function initWorldController(walkableMask) {
   let lastLogicX = NaN;
   let lastLogicY = NaN;
 
+  const SHOP_TARGET_X = 7600;
+  const SHOP_ARRIVE_RADIUS = 240;
+
+  let shopGuideActive = false;
+  let shopGuideSide = '';
+  const shopGuideBtn = document.createElement('button');
+  shopGuideBtn.type = 'button';
+  shopGuideBtn.className = 'world-shop-guide hidden';
+  shopGuideBtn.setAttribute('aria-label', 'Dismiss shop direction indicator');
+  document.body.appendChild(shopGuideBtn);
+
+  const hideShopGuide = () => {
+    shopGuideActive = false;
+    shopGuideSide = '';
+    shopGuideBtn.classList.add('hidden');
+    shopGuideBtn.classList.remove('is-left', 'is-right');
+  };
+
+  const updateShopGuide = (px) => {
+    if (!shopGuideActive) return;
+    const dist = SHOP_TARGET_X - px;
+    if (Math.abs(dist) <= SHOP_ARRIVE_RADIUS) {
+      hideShopGuide();
+      return;
+    }
+    const side = dist > 0 ? 'right' : 'left';
+    if (side !== shopGuideSide) {
+      shopGuideSide = side;
+      shopGuideBtn.classList.remove('is-left', 'is-right');
+      shopGuideBtn.classList.add(side === 'right' ? 'is-right' : 'is-left');
+      shopGuideBtn.textContent = side === 'right' ? 'Shop \u2192' : '\u2190 Shop';
+    }
+    shopGuideBtn.classList.remove('hidden');
+  };
+
+  shopGuideBtn.addEventListener('click', hideShopGuide);
+
+  window.worldShopGuide = {
+    show: () => {
+      shopGuideActive = true;
+      shopGuideSide = '';
+      updateShopGuide(playerX);
+    },
+    hide: hideShopGuide
+  };
+
   const hasAudio = Boolean(window.worldAudio && typeof window.worldAudio.update === 'function');
   const hasGrass = Boolean(window.worldGrass && typeof window.worldGrass.update === 'function');
   const hasJoystick = Boolean(window.worldJoystick && typeof window.worldJoystick.getVector === 'function');
@@ -355,6 +401,9 @@ function initWorldController(walkableMask) {
       lastLogicY = playerY;
       if (xChanged && hasAudio) {
         window.worldAudio.update(playerX);
+      }
+      if (xChanged && shopGuideActive) {
+        updateShopGuide(playerX);
       }
       if (hasGrass) {
         window.worldGrass.update(playerX, playerY);

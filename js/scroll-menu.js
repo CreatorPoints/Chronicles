@@ -637,6 +637,10 @@ function selectScrollTab(tabId) {
   }
   if (tabId === 'shop') {
     closeScrollMenu();
+    if (window.worldShopGuide && typeof window.worldShopGuide.show === 'function') {
+      window.worldShopGuide.show();
+      return;
+    }
     if (!window.location.pathname.toLowerCase().startsWith('/shop')) {
       window.location.href = '/shop';
     }
