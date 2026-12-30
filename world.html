@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="/css/navbar.css">
     <link rel="stylesheet" href="/css/dashboard.css">
     <link rel="stylesheet" href="/css/world.css">
+    <link rel="stylesheet" href="/css/world-shop.css">
   </head>
   <body>
     <div class="world-loader hidden" id="worldLoader" role="status" aria-live="polite">
@@ -107,6 +108,77 @@
 
     <div class="dialogue-options hidden" id="dialogueOptions" aria-hidden="true"></div>
 
+    <div class="world-shop-overlay hidden" id="worldShopOverlay" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Village Shop">
+      <button type="button" class="world-shop-back" id="worldShopBackBtn">&larr; Back to World</button>
+      <div class="world-shop-banner hidden" id="worldShopBanner" role="status"></div>
+      <div class="world-shop-panel">
+        <img src="/assets/shop.png" alt="" class="world-shop-bg" aria-hidden="true">
+        <div class="world-shop-shelf world-shop-shelf-top" id="worldShopShelfTop"></div>
+        <div class="world-shop-shelf world-shop-shelf-bottom" id="worldShopShelfBottom"></div>
+        <div class="world-shop-counter">
+          <div class="world-shop-balance" id="worldShopBalance">Frames: 0</div>
+          <div class="world-shop-pager" aria-label="Shop pages">
+            <button type="button" class="world-shop-pager-btn" id="worldShopPrev" aria-label="Previous page">&lsaquo;</button>
+            <span class="world-shop-pager-label" id="worldShopPageLabel">1/1</span>
+            <button type="button" class="world-shop-pager-btn" id="worldShopNext" aria-label="Next page">&rsaquo;</button>
+          </div>
+        </div>
+        <div class="world-shop-toolbar">
+          <input type="search" class="world-shop-input" id="worldShopSearch" placeholder="Search shop items..." aria-label="Search shop items" autocomplete="off">
+          <select class="world-shop-select" id="worldShopCategory" aria-label="Filter by category">
+            <option value="all">All Categories</option>
+            <option value="stickers">Stickers</option>
+            <option value="grant">Grant</option>
+            <option value="game">Game Key</option>
+            <option value="physical-items">Physical Items</option>
+            <option value="license">Software License</option>
+            <option value="other">Other</option>
+          </select>
+          <select class="world-shop-select" id="worldShopSort" aria-label="Sort by price">
+            <option value="default">Sort: Default</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
+          <button type="button" class="world-shop-filter" id="worldShopAffordable" aria-pressed="false">Affordable Now</button>
+        </div>
+        <p class="world-shop-empty hidden" id="worldShopEmpty"></p>
+      </div>
+    </div>
+
+    <div class="world-shop-modal hidden" id="worldShopModal" role="dialog" aria-modal="true" aria-labelledby="worldShopModalTitle">
+      <div class="world-shop-modal-card">
+        <div class="world-shop-modal-top">
+          <div class="world-shop-modal-badges">
+            <span class="world-shop-badge" id="worldShopModalCat"></span>
+            <span class="world-shop-badge" id="worldShopModalPrice"></span>
+          </div>
+          <button type="button" class="world-shop-close" id="worldShopModalClose" aria-label="Close">&times;</button>
+        </div>
+        <img class="world-shop-modal-img" id="worldShopModalImg" src="" alt="">
+        <h3 id="worldShopModalTitle"></h3>
+        <p class="world-shop-modal-desc" id="worldShopModalDesc"></p>
+        <form class="world-shop-form" id="worldShopForm">
+          <label class="hidden" id="worldShopVariantWrap">
+            <span>Select Option</span>
+            <select id="worldShopVariantSelect"></select>
+          </label>
+          <p class="world-shop-summary" id="worldShopSummary"></p>
+          <label>
+            <span>Quantity</span>
+            <input type="number" id="worldShopQty" min="1" max="20" step="1" value="1" required>
+          </label>
+          <label>
+            <span>Notes to Reviewer</span>
+            <textarea id="worldShopDelivery" rows="3" maxlength="500" required placeholder="Any details for the reviewer..."></textarea>
+          </label>
+          <div class="world-shop-actions">
+            <button type="submit" class="world-shop-submit" id="worldShopSubmit">Place Order</button>
+            <button type="button" class="world-shop-cancel" id="worldShopCancel">Close</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <button type="button" class="dash-ribbon-btn hidden" id="dashFloatNav" aria-hidden="true" aria-label="Open navigation scroll">
       <img src="/assets/tabs/ribbon.png" alt="">
     </button>
@@ -115,6 +187,7 @@
     <script src="/js/world-audio.js" defer></script>
     <script src="/js/world-grass.js" defer></script>
     <script src="/js/world-joystick.js" defer></script>
+    <script src="/js/world-shop.js" defer></script>
     <script src="/js/world.js" defer></script>
     <script src="/js/scroll-menu.js" defer></script>
     <script src="/js/landscape-guard.js" defer></script>

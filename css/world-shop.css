@@ -1,0 +1,436 @@
+body:not([data-beta-world="true"]).is-shop-open .world-scene {
+  transform: scale(1.85);
+  cursor: default;
+}
+
+.world-shop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 68px 18px 20px;
+  background: rgba(5, 10, 20, 0.56);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.world-shop-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.world-shop-back {
+  position: fixed;
+  top: 72px;
+  left: 22px;
+  z-index: 225;
+  padding: 8px 18px;
+  border-radius: 9999px;
+  border: 2px solid #ffeb3b;
+  background: rgba(11, 25, 44, 0.92);
+  color: #ffeb3b;
+  font-family: 'DynaPuff', cursive;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.world-shop-back:hover,
+.world-shop-back:focus-visible {
+  background: #ffeb3b;
+  color: #0b192c;
+  outline: none;
+}
+
+.world-shop-panel {
+  position: relative;
+  width: min(94vw, 960px);
+  aspect-ratio: 1694 / 1040;
+  transform: scale(0.88) translateY(18px);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.world-shop-overlay.is-open .world-shop-panel {
+  transform: scale(1) translateY(0);
+}
+
+.world-shop-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.world-shop-shelf {
+  position: absolute;
+  left: 11.5%;
+  right: 11.5%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2.2%;
+}
+
+.world-shop-shelf-top {
+  top: 23.5%;
+  height: 22.5%;
+}
+
+.world-shop-shelf-bottom {
+  top: 50%;
+  height: 22.5%;
+}
+
+.world-shop-item {
+  border: 1.5px solid rgba(255, 235, 59, 0.3);
+  border-radius: 10px;
+  background: rgba(11, 25, 44, 0.72);
+  color: #f8fafc;
+  padding: 4%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.world-shop-item:hover,
+.world-shop-item:focus-visible {
+  transform: translateY(-2px);
+  border-color: #ffeb3b;
+  background: rgba(11, 25, 44, 0.9);
+  outline: none;
+}
+
+.world-shop-media {
+  position: relative;
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.world-shop-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.world-shop-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  text-align: center;
+}
+
+.world-shop-name {
+  font-family: 'Gaegu', cursive;
+  font-weight: 700;
+  font-size: clamp(11px, 1.15vw, 15px);
+  line-height: 1.05;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.world-shop-price {
+  font-family: 'DynaPuff', cursive;
+  font-size: clamp(10px, 1vw, 13px);
+  color: #ffeb3b;
+}
+
+.world-shop-price.is-na {
+  color: #94a3b8;
+}
+
+.world-shop-counter {
+  position: absolute;
+  left: 11.5%;
+  right: 11.5%;
+  top: 76.5%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.world-shop-balance {
+  font-family: 'DynaPuff', cursive;
+  font-size: clamp(13px, 1.4vw, 18px);
+  color: #ffeb3b;
+  background: rgba(11, 25, 44, 0.85);
+  border: 1.5px solid rgba(255, 235, 59, 0.55);
+  border-radius: 9999px;
+  padding: 4px 12px;
+}
+
+.world-shop-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.world-shop-pager-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 1.5px solid #ffeb3b;
+  background: rgba(11, 25, 44, 0.88);
+  color: #ffeb3b;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.world-shop-pager-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.world-shop-pager-label {
+  font-family: 'Gaegu', cursive;
+  font-weight: 700;
+  font-size: 16px;
+  color: #f8fafc;
+}
+
+.world-shop-toolbar {
+  position: absolute;
+  left: 11.5%;
+  right: 11.5%;
+  top: 85.5%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.world-shop-input,
+.world-shop-select,
+.world-shop-filter {
+  border-radius: 8px;
+  border: 1.5px solid rgba(255, 235, 59, 0.45);
+  background: rgba(11, 25, 44, 0.9);
+  color: #f8fafc;
+  font-family: 'Sniglet', cursive, sans-serif;
+  font-size: clamp(11px, 1vw, 13px);
+  padding: 5px 10px;
+}
+
+.world-shop-input {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.world-shop-filter {
+  cursor: pointer;
+}
+
+.world-shop-filter.is-active {
+  background: #ffeb3b;
+  color: #0b192c;
+}
+
+.world-shop-banner {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 235;
+  padding: 8px 18px;
+  border-radius: 9999px;
+  background: rgba(20, 83, 45, 0.94);
+  border: 1.5px solid #4ade80;
+  color: #f0fdf4;
+  font-family: 'Gaegu', cursive;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.world-shop-banner.is-error {
+  background: rgba(127, 29, 29, 0.94);
+  border-color: #f87171;
+  color: #fef2f2;
+}
+
+.world-shop-empty {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  top: 46%;
+  text-align: center;
+  font-family: 'Gaegu', cursive;
+  font-weight: 700;
+  font-size: 20px;
+  color: #f8fafc;
+}
+
+.world-shop-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 240;
+  background: rgba(5, 10, 20, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.world-shop-modal-card {
+  width: min(92vw, 460px);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #0b192c;
+  border: 2px solid #ffeb3b;
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #f8fafc;
+}
+
+.world-shop-modal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.world-shop-modal-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.world-shop-badge {
+  font-family: 'Gaegu', cursive;
+  font-weight: 700;
+  font-size: 15px;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  background: rgba(255, 235, 59, 0.16);
+  border: 1px solid rgba(255, 235, 59, 0.45);
+  color: #ffeb3b;
+}
+
+.world-shop-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  border: 1.5px solid #ffeb3b;
+  background: transparent;
+  color: #ffeb3b;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.world-shop-modal-img {
+  width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.world-shop-modal-card h3 {
+  font-family: 'DynaPuff', cursive;
+  font-size: 22px;
+  color: #ffeb3b;
+}
+
+.world-shop-modal-desc {
+  font-family: 'Gaegu', cursive;
+  font-size: 18px;
+  color: #e2e8f0;
+  line-height: 1.3;
+}
+
+.world-shop-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.world-shop-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: 'Gaegu', cursive;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.world-shop-form input,
+.world-shop-form select,
+.world-shop-form textarea {
+  border-radius: 8px;
+  border: 1.5px solid rgba(255, 235, 59, 0.45);
+  background: #071120;
+  color: #f8fafc;
+  font-family: 'Sniglet', cursive, sans-serif;
+  font-size: 14px;
+  padding: 7px 10px;
+}
+
+.world-shop-summary {
+  font-family: 'Gaegu', cursive;
+  font-weight: 700;
+  font-size: 18px;
+  color: #ffeb3b;
+}
+
+.world-shop-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.world-shop-submit {
+  padding: 8px 18px;
+  border-radius: 9999px;
+  border: 2px solid #ffeb3b;
+  background: #ffeb3b;
+  color: #0b192c;
+  font-family: 'DynaPuff', cursive;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.world-shop-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.world-shop-cancel {
+  padding: 8px 16px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(248, 250, 252, 0.45);
+  background: transparent;
+  color: #f8fafc;
+  font-family: 'DynaPuff', cursive;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world-shop-overlay,
+  .world-shop-panel {
+    transition: none;
+  }
+}

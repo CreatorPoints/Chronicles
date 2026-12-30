@@ -276,6 +276,8 @@ function initWorldController(walkableMask) {
   };
 
   const isIntroActive = () => document.body.classList.contains('is-intro-active');
+  const isShopOpen = () => document.body.classList.contains('is-shop-open');
+  const isWorldLocked = () => isIntroActive() || isShopOpen();
 
   const keys = new Set();
   let playerX = 1280;
@@ -303,8 +305,10 @@ function initWorldController(walkableMask) {
   let lastLogicX = NaN;
   let lastLogicY = NaN;
 
-  const SHOP_TARGET_X = 7600;
-  const SHOP_ARRIVE_RADIUS = 240;
+  const SHOP_TARGET_X = 8207;
+  const SHOP_ARRIVE_RADIUS = 320;
+  const SHOP_RESET_RADIUS = 520;
+  let shopDismissed = false;
 
   let shopGuideActive = false;
   let shopGuideSide = '';
@@ -321,13 +325,40 @@ function initWorldController(walkableMask) {
     shopGuideBtn.classList.remove('is-left', 'is-right');
   };
 
+  const openVillageShop = () => {
+    if (!window.worldShopOverlay || typeof window.worldShopOverlay.open !== 'function') return;
+    if (isShopOpen() || isIntroActive()) return;
+    hideShopGuide();
+    keys.clear();
+    isWalking = false;
+    manualPan = false;
+    dragging = false;
+    worldScene.classList.remove('is-dragging');
+    targetCamX = clampCam(SHOP_TARGET_X * scale - vw * 0.5);
+    currentCamX = targetCamX;
+    render();
+    const focusX = Math.max(0, Math.min(vw, -currentCamX + SHOP_TARGET_X * scale));
+    const focusY = Math.max(0, Math.min(vh, 620 * scale));
+    worldScene.style.transformOrigin = `${Math.round(focusX)}px ${Math.round(focusY)}px`;
+    window.worldShopOverlay.open(() => {
+      shopDismissed = true;
+      updateIntroZoomOrigin();
+    });
+  };
+
   const updateShopGuide = (px) => {
-    if (!shopGuideActive) return;
     const dist = SHOP_TARGET_X - px;
+    if (Math.abs(dist) > SHOP_RESET_RADIUS) {
+      shopDismissed = false;
+    }
     if (Math.abs(dist) <= SHOP_ARRIVE_RADIUS) {
       hideShopGuide();
+      if (!shopDismissed && !isShopOpen() && !isIntroActive()) {
+        openVillageShop();
+      }
       return;
     }
+    if (!shopGuideActive) return;
     const side = dist > 0 ? 'right' : 'left';
     if (side !== shopGuideSide) {
       shopGuideSide = side;
@@ -342,6 +373,11 @@ function initWorldController(walkableMask) {
 
   window.worldShopGuide = {
     show: () => {
+      if (Math.abs(SHOP_TARGET_X - playerX) <= SHOP_ARRIVE_RADIUS) {
+        shopDismissed = false;
+        openVillageShop();
+        return;
+      }
       shopGuideActive = true;
       shopGuideSide = '';
       updateShopGuide(playerX);
@@ -402,7 +438,7 @@ function initWorldController(walkableMask) {
       if (xChanged && hasAudio) {
         window.worldAudio.update(playerX);
       }
-      if (xChanged && shopGuideActive) {
+      if (xChanged) {
         updateShopGuide(playerX);
       }
       if (hasGrass) {
@@ -450,7 +486,7 @@ function initWorldController(walkableMask) {
   };
 
   const tick = (ts) => {
-    if (document.hidden || isIntroActive()) {
+    if (document.hidden || isWorldLocked()) {
       stopLoop();
       return;
     }
@@ -517,7 +553,7 @@ function initWorldController(walkableMask) {
   };
 
   const ensureLoop = () => {
-    if (!rafId && !document.hidden && !isIntroActive()) {
+    if (!rafId && !document.hidden && !isWorldLocked()) {
       lastTs = 0;
       rafId = window.requestAnimationFrame(tick);
     }
@@ -534,7 +570,7 @@ function initWorldController(walkableMask) {
   };
 
   window.addEventListener('keydown', (event) => {
-    if (isIntroActive() || isTyping(event.target)) return;
+    if (isWorldLocked() || isTyping(event.target)) return;
     if (event.code === 'KeyW' || event.code === 'KeyA' || event.code === 'KeyS' || event.code === 'KeyD' || event.code === 'ArrowUp' || event.code === 'ArrowDown' || event.code === 'ArrowLeft' || event.code === 'ArrowRight') {
       event.preventDefault();
       if (!keys.has(event.code)) {
@@ -553,7 +589,7 @@ function initWorldController(walkableMask) {
   });
 
   worldScene.addEventListener('wheel', (event) => {
-    if (isIntroActive()) return;
+    if (isWorldLocked()) return;
     const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
     if (delta !== 0) {
       event.preventDefault();
@@ -562,7 +598,7 @@ function initWorldController(walkableMask) {
   }, { passive: false });
 
   worldScene.addEventListener('pointerdown', (event) => {
-    if (isIntroActive()) return;
+    if (isWorldLocked()) return;
     if (window.worldJoystick && window.worldJoystick.isJoystickPointer(event.pointerId)) return;
     if (event.pointerType === 'touch' && event.clientX <= vw * 0.5) return;
     dragging = true;
