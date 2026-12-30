@@ -312,6 +312,7 @@ function initWorldController(walkableMask) {
   const VILLAGE_SPEED = 0.95;
   const SHOP_ARRIVE_RADIUS = 260;
   const SHOP_RESET_RADIUS = 460;
+  const SHOP_TRIGGER_MAX_Y = 875;
   let shopDismissed = false;
   const shopPanelEl = document.getElementById('worldShopPanel');
 
@@ -342,14 +343,18 @@ function initWorldController(walkableMask) {
     targetCamX = clampCam((SHOP_TARGET_X * scale - vw * 0.5) / VILLAGE_SPEED);
     currentCamX = targetCamX;
     render();
-    const shopScreenX = Math.max(0, Math.min(vw, -currentCamX * VILLAGE_SPEED + SHOP_TARGET_X * scale));
-    const shopScreenY = Math.max(0, Math.min(vh, SHOP_TARGET_Y * scale));
-    const zoomScale = Math.max(1.2, Math.min(2.4, Math.min((vw * 0.86) / (SHOP_WORLD_W * scale), (vh * 0.82) / (SHOP_WORLD_H * scale))));
+    const shopScreenX = -currentCamX * VILLAGE_SPEED + SHOP_TARGET_X * scale;
+    const shopScreenY = SHOP_TARGET_Y * scale;
+    const zoomScale = Math.max(1.15, Math.min(2.6, Math.min((vw * 0.88) / (SHOP_WORLD_W * scale), (vh * 0.82) / (SHOP_WORLD_H * scale))));
+    const desiredCenterX = vw * 0.5;
+    const desiredCenterY = vh * 0.54;
+    const translateX = desiredCenterX - shopScreenX;
+    const translateY = desiredCenterY - shopScreenY;
     worldScene.style.transformOrigin = `${Math.round(shopScreenX)}px ${Math.round(shopScreenY)}px`;
-    worldScene.style.transform = `scale(${zoomScale.toFixed(3)})`;
+    worldScene.style.transform = `translate3d(${Math.round(translateX)}px, ${Math.round(translateY)}px, 0) scale(${zoomScale.toFixed(3)})`;
     if (shopPanelEl) {
-      shopPanelEl.style.left = `${Math.round(shopScreenX)}px`;
-      shopPanelEl.style.top = `${Math.round(shopScreenY)}px`;
+      shopPanelEl.style.left = `${Math.round(desiredCenterX)}px`;
+      shopPanelEl.style.top = `${Math.round(desiredCenterY)}px`;
       shopPanelEl.style.width = `${Math.round(SHOP_WORLD_W * scale * zoomScale)}px`;
       shopPanelEl.style.height = `${Math.round(SHOP_WORLD_H * scale * zoomScale)}px`;
     }
@@ -360,12 +365,12 @@ function initWorldController(walkableMask) {
     });
   };
 
-  const updateShopGuide = (px) => {
+  const updateShopGuide = (px, py = playerY) => {
     const dist = SHOP_TARGET_X - px;
-    if (Math.abs(dist) > SHOP_RESET_RADIUS) {
+    if (Math.abs(dist) > SHOP_RESET_RADIUS || py > SHOP_TRIGGER_MAX_Y + 40) {
       shopDismissed = false;
     }
-    if (Math.abs(dist) <= SHOP_ARRIVE_RADIUS) {
+    if (Math.abs(dist) <= SHOP_ARRIVE_RADIUS && py <= SHOP_TRIGGER_MAX_Y) {
       hideShopGuide();
       if (!shopDismissed && !isShopOpen() && !isIntroActive()) {
         openVillageShop();
@@ -452,9 +457,7 @@ function initWorldController(walkableMask) {
       if (xChanged && hasAudio) {
         window.worldAudio.update(playerX);
       }
-      if (xChanged) {
-        updateShopGuide(playerX);
-      }
+      updateShopGuide(playerX, playerY);
       if (hasGrass) {
         window.worldGrass.update(playerX, playerY);
       }
