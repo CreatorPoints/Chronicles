@@ -1,6 +1,7 @@
 const logoutBtn = document.getElementById('logoutBtn');
 const launchMain = document.getElementById('launchMain');
 const worldScene = document.getElementById('worldScene');
+const worldCamera = document.getElementById('worldCamera') || worldScene;
 const worldLoader = document.getElementById('worldLoader');
 const worldLoaderStatus = document.getElementById('worldLoaderStatus');
 const worldLoaderFill = document.getElementById('worldLoaderFill');
@@ -305,10 +306,12 @@ function initWorldController(walkableMask) {
   let lastLogicX = NaN;
   let lastLogicY = NaN;
 
-  const SHOP_TARGET_X = 7240;
-  const SHOP_TARGET_Y = 597;
+  const SHOP_X = 6815;
+  const SHOP_Y = 327;
   const SHOP_WORLD_W = 849;
   const SHOP_WORLD_H = 540;
+  const SHOP_TARGET_X = SHOP_X + SHOP_WORLD_W * 0.5;
+  const SHOP_TARGET_Y = SHOP_Y + SHOP_WORLD_H * 0.5;
   const VILLAGE_SPEED = 0.95;
   const SHOP_ARRIVE_HALF_W = SHOP_WORLD_W * 0.42;
   const SHOP_RESET_HALF_W = SHOP_WORLD_W * 0.65;
@@ -320,19 +323,21 @@ function initWorldController(walkableMask) {
     const shopOffsetX = Math.round(-(currentCamX * VILLAGE_SPEED));
     const shopScreenX = shopOffsetX + SHOP_TARGET_X * scale;
     const shopScreenY = SHOP_TARGET_Y * scale;
-    const zoomScale = Math.max(1.15, Math.min(2.6, Math.min((vw * 0.88) / (SHOP_WORLD_W * scale), (vh * 0.82) / (SHOP_WORLD_H * scale))));
+    const zoomScale = Math.max(1.15, Math.min(2.4, Math.min((vw * 0.88) / (SHOP_WORLD_W * scale), (vh * 0.80) / (SHOP_WORLD_H * scale))));
     const desiredCenterX = vw * 0.5;
-    const desiredCenterY = vh * 0.54;
-    const tx = desiredCenterX - shopScreenX * zoomScale;
-    const ty = desiredCenterY - shopScreenY * zoomScale;
-    worldScene.style.transformOrigin = '0 0';
-    worldScene.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${zoomScale.toFixed(4)})`;
+    const desiredCenterY = vh * 0.53;
+    const minTx = vw - vw * zoomScale;
+    const minTy = vh - vh * zoomScale;
+    const tx = Math.min(0, Math.max(minTx, desiredCenterX - shopScreenX * zoomScale));
+    const ty = Math.min(0, Math.max(minTy, desiredCenterY - shopScreenY * zoomScale));
     if (shopPanelEl) {
-      shopPanelEl.style.left = `${desiredCenterX.toFixed(1)}px`;
-      shopPanelEl.style.top = `${desiredCenterY.toFixed(1)}px`;
-      shopPanelEl.style.width = `${(SHOP_WORLD_W * scale * zoomScale).toFixed(1)}px`;
-      shopPanelEl.style.height = `${(SHOP_WORLD_H * scale * zoomScale).toFixed(1)}px`;
+      shopPanelEl.style.left = `${shopOffsetX + SHOP_X * scale}px`;
+      shopPanelEl.style.top = `${SHOP_Y * scale}px`;
+      shopPanelEl.style.width = `${SHOP_WORLD_W * scale}px`;
+      shopPanelEl.style.height = `${SHOP_WORLD_H * scale}px`;
     }
+    worldCamera.style.transformOrigin = '0 0';
+    worldCamera.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${zoomScale.toFixed(4)})`;
   };
 
   let shopGuideActive = false;
@@ -368,7 +373,8 @@ function initWorldController(walkableMask) {
     layoutVillageShop();
     window.worldShopOverlay.open(() => {
       shopDismissed = true;
-      worldScene.style.transform = '';
+      worldCamera.style.transform = '';
+      worldCamera.style.transformOrigin = '';
       updateIntroZoomOrigin();
     });
   };
@@ -491,11 +497,15 @@ function initWorldController(walkableMask) {
   const updateIntroZoomOrigin = () => {
     const focusX = Math.max(0, Math.min(vw, currentCamX * -1 + playerX * scale));
     const focusY = Math.max(0, Math.min(vh, playerY * scale - spriteH * 0.55));
-    worldScene.style.transformOrigin = `${Math.round(focusX)}px ${Math.round(focusY)}px`;
+    worldCamera.style.transformOrigin = `${Math.round(focusX)}px ${Math.round(focusY)}px`;
   };
+
+  let wasIntroActive = false;
 
   const applyIntroState = () => {
     const active = isIntroActive();
+    if (active === wasIntroActive) return;
+    wasIntroActive = active;
     if (active) {
       keys.clear();
       isWalking = false;
@@ -513,7 +523,7 @@ function initWorldController(walkableMask) {
       lastScreenY = NaN;
       render();
       updateIntroZoomOrigin();
-    } else {
+    } else if (!isShopOpen()) {
       updateIntroZoomOrigin();
     }
   };

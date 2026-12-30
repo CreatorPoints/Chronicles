@@ -246,11 +246,20 @@ body.is-organiser .dash-ribbon-btn {
 
 .world-scene {
   contain: layout style;
-  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.world-camera {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body:not([data-beta-world="true"]).is-intro-active .world-camera {
+  transform: scale(1.65);
 }
 
 body:not([data-beta-world="true"]).is-intro-active .world-scene {
-  transform: scale(1.65);
   cursor: default;
 }
 
@@ -336,7 +345,8 @@ body.is-page-hidden .world-shop-guide {
   .world-shop-guide.is-left {
     animation: none;
   }
-  .world-scene {
+  .world-scene,
+  .world-camera {
     transition: none;
   }
 }

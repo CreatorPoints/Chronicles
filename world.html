@@ -11,8 +11,8 @@
     <link rel="stylesheet" href="/css/hc-tokens.css">
     <link rel="stylesheet" href="/css/navbar.css">
     <link rel="stylesheet" href="/css/dashboard.css">
-    <link rel="stylesheet" href="/css/world.css">
-    <link rel="stylesheet" href="/css/world-shop.css">
+    <link rel="stylesheet" href="/css/world.css?v=2">
+    <link rel="stylesheet" href="/css/world-shop.css?v=3">
   </head>
   <body>
     <div class="world-loader hidden" id="worldLoader" role="status" aria-live="polite">
@@ -28,22 +28,55 @@
     </div>
 
     <div class="world-scene hidden" id="worldScene" aria-hidden="true">
-      <div class="world-pano-layer" data-speed="0.10" data-tile-layer="sky"></div>
-      <div class="world-pano-layer" data-speed="0.22" data-tile-layer="cloud"></div>
-      <div class="world-pano-layer" data-speed="0.45" data-tile-layer="sea"></div>
-      <div class="world-pano-layer" data-speed="0.62" data-tile-layer="layer-3"></div>
-      <div class="world-pano-layer" data-speed="0.71" data-tile-layer="layer-2"></div>
-      <div class="world-pano-layer" data-speed="0.82" data-tile-layer="layer-1"></div>
-      <div class="world-pano-layer" data-speed="0.91" data-tile-layer="layer-0"></div>
-      <div class="world-pano-layer" data-speed="1.00" data-tile-layer="land"></div>
-      <div class="world-pano-layer" data-speed="0.95" data-tile-layer="village"></div>
-      <div class="world-pano-layer" data-speed="1.00" data-grass-back></div>
-      <div class="world-actor-track" data-speed="1.00">
-        <div class="world-orpheus" role="img" aria-label="Orpheus walking">
-          <div class="world-orpheus-sprite"></div>
+      <div class="world-camera" id="worldCamera">
+        <div class="world-pano-layer" data-speed="0.10" data-tile-layer="sky"></div>
+        <div class="world-pano-layer" data-speed="0.22" data-tile-layer="cloud"></div>
+        <div class="world-pano-layer" data-speed="0.45" data-tile-layer="sea"></div>
+        <div class="world-pano-layer" data-speed="0.62" data-tile-layer="layer-3"></div>
+        <div class="world-pano-layer" data-speed="0.71" data-tile-layer="layer-2"></div>
+        <div class="world-pano-layer" data-speed="0.82" data-tile-layer="layer-1"></div>
+        <div class="world-pano-layer" data-speed="0.91" data-tile-layer="layer-0"></div>
+        <div class="world-pano-layer" data-speed="1.00" data-tile-layer="land"></div>
+        <div class="world-pano-layer" data-speed="0.95" data-tile-layer="village"></div>
+        <div class="world-pano-layer" data-speed="1.00" data-grass-back></div>
+        <div class="world-actor-track" data-speed="1.00">
+          <div class="world-orpheus" role="img" aria-label="Orpheus walking">
+            <div class="world-orpheus-sprite"></div>
+          </div>
+        </div>
+        <div class="world-pano-layer" data-speed="1.00" data-grass-front></div>
+        <div class="world-shop-panel hidden" id="worldShopPanel" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Village Shop">
+          <div class="world-shop-shelf world-shop-shelf-top" id="worldShopShelfTop"></div>
+          <div class="world-shop-shelf world-shop-shelf-bottom" id="worldShopShelfBottom"></div>
+          <div class="world-shop-counter">
+            <div class="world-shop-balance" id="worldShopBalance">Frames: 0</div>
+            <div class="world-shop-pager" aria-label="Shop pages">
+              <button type="button" class="world-shop-pager-btn" id="worldShopPrev" aria-label="Previous page">&lsaquo;</button>
+              <span class="world-shop-pager-label" id="worldShopPageLabel">1/1</span>
+              <button type="button" class="world-shop-pager-btn" id="worldShopNext" aria-label="Next page">&rsaquo;</button>
+            </div>
+          </div>
+          <div class="world-shop-toolbar">
+            <input type="search" class="world-shop-input" id="worldShopSearch" placeholder="Search shop items..." aria-label="Search shop items" autocomplete="off">
+            <select class="world-shop-select" id="worldShopCategory" aria-label="Filter by category">
+              <option value="all">All Categories</option>
+              <option value="stickers">Stickers</option>
+              <option value="grant">Grant</option>
+              <option value="game">Game Key</option>
+              <option value="physical-items">Physical Items</option>
+              <option value="license">Software License</option>
+              <option value="other">Other</option>
+            </select>
+            <select class="world-shop-select" id="worldShopSort" aria-label="Sort by price">
+              <option value="default">Sort: Default</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
+            <button type="button" class="world-shop-filter" id="worldShopAffordable" aria-pressed="false">Affordable Now</button>
+          </div>
+          <p class="world-shop-empty hidden" id="worldShopEmpty"></p>
         </div>
       </div>
-      <div class="world-pano-layer" data-speed="1.00" data-grass-front></div>
     </div>
 
     <header class="top-bar">
@@ -108,40 +141,9 @@
 
     <div class="dialogue-options hidden" id="dialogueOptions" aria-hidden="true"></div>
 
-    <div class="world-shop-overlay hidden" id="worldShopOverlay" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Village Shop">
+    <div class="world-shop-overlay hidden" id="worldShopOverlay" aria-hidden="true">
       <button type="button" class="world-shop-back" id="worldShopBackBtn">&larr; Back to World</button>
       <div class="world-shop-banner hidden" id="worldShopBanner" role="status"></div>
-      <div class="world-shop-panel" id="worldShopPanel">
-        <div class="world-shop-shelf world-shop-shelf-top" id="worldShopShelfTop"></div>
-        <div class="world-shop-shelf world-shop-shelf-bottom" id="worldShopShelfBottom"></div>
-        <div class="world-shop-counter">
-          <div class="world-shop-balance" id="worldShopBalance">Frames: 0</div>
-          <div class="world-shop-pager" aria-label="Shop pages">
-            <button type="button" class="world-shop-pager-btn" id="worldShopPrev" aria-label="Previous page">&lsaquo;</button>
-            <span class="world-shop-pager-label" id="worldShopPageLabel">1/1</span>
-            <button type="button" class="world-shop-pager-btn" id="worldShopNext" aria-label="Next page">&rsaquo;</button>
-          </div>
-        </div>
-        <div class="world-shop-toolbar">
-          <input type="search" class="world-shop-input" id="worldShopSearch" placeholder="Search shop items..." aria-label="Search shop items" autocomplete="off">
-          <select class="world-shop-select" id="worldShopCategory" aria-label="Filter by category">
-            <option value="all">All Categories</option>
-            <option value="stickers">Stickers</option>
-            <option value="grant">Grant</option>
-            <option value="game">Game Key</option>
-            <option value="physical-items">Physical Items</option>
-            <option value="license">Software License</option>
-            <option value="other">Other</option>
-          </select>
-          <select class="world-shop-select" id="worldShopSort" aria-label="Sort by price">
-            <option value="default">Sort: Default</option>
-            <option value="price-asc">Price: Low to High</option>
-            <option value="price-desc">Price: High to Low</option>
-          </select>
-          <button type="button" class="world-shop-filter" id="worldShopAffordable" aria-pressed="false">Affordable Now</button>
-        </div>
-        <p class="world-shop-empty hidden" id="worldShopEmpty"></p>
-      </div>
     </div>
 
     <div class="world-shop-modal hidden" id="worldShopModal" role="dialog" aria-modal="true" aria-labelledby="worldShopModalTitle">
@@ -186,8 +188,8 @@
     <script src="/js/world-audio.js" defer></script>
     <script src="/js/world-grass.js" defer></script>
     <script src="/js/world-joystick.js" defer></script>
-    <script src="/js/world-shop.js" defer></script>
-    <script src="/js/world.js" defer></script>
+    <script src="/js/world-shop.js?v=2" defer></script>
+    <script src="/js/world.js?v=2" defer></script>
     <script src="/js/scroll-menu.js" defer></script>
     <script src="/js/landscape-guard.js" defer></script>
     <script src="/js/telemetry.js" defer></script>

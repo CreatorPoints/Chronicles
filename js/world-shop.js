@@ -25,7 +25,8 @@
   };
 
   const overlay = document.getElementById('worldShopOverlay');
-  if (!overlay) return;
+  const panelEl = document.getElementById('worldShopPanel');
+  if (!overlay || !panelEl) return;
 
   const backBtn = document.getElementById('worldShopBackBtn');
   const banner = document.getElementById('worldShopBanner');
@@ -293,6 +294,8 @@
     clearBanner();
     overlay.classList.remove('hidden');
     overlay.setAttribute('aria-hidden', 'false');
+    panelEl.classList.remove('hidden');
+    panelEl.setAttribute('aria-hidden', 'false');
     document.body.classList.add('is-shop-open');
     window.requestAnimationFrame(() => overlay.classList.add('is-open'));
     loadShop();
@@ -305,9 +308,13 @@
     clearBanner();
     overlay.classList.remove('is-open');
     overlay.setAttribute('aria-hidden', 'true');
+    panelEl.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('is-shop-open');
     window.setTimeout(() => {
-      if (!isOpen) overlay.classList.add('hidden');
+      if (!isOpen) {
+        overlay.classList.add('hidden');
+        panelEl.classList.add('hidden');
+      }
     }, 360);
     if (onCloseCallback) {
       const fn = onCloseCallback;
