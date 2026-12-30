@@ -286,6 +286,30 @@ function initWorldController(walkableMask) {
   let playerY = 920;
   let facing = 1;
   let isWalking = false;
+  let walkSpeedX = 360;
+  let visibilityX = WORLD_W;
+  let teleportEnabled = false;
+  let cheatPopup = null;
+
+  const visibilityTrack = document.createElement('div');
+  visibilityTrack.className = 'world-pano-layer hidden';
+  visibilityTrack.dataset.speed = '1.00';
+  const visibilityShadow = document.createElement('div');
+  visibilityShadow.className = 'world-visibility-shadow';
+  visibilityTrack.appendChild(visibilityShadow);
+  worldCamera.appendChild(visibilityTrack);
+  layers.push({ el: visibilityTrack, speed: 1, lastX: NaN, tiles: null });
+
+  const applyVisibilityX = (val) => {
+    visibilityX = Math.max(0, Math.min(WORLD_W, Math.round(val)));
+    if (visibilityX >= WORLD_W) {
+      visibilityTrack.classList.add('hidden');
+      return;
+    }
+    visibilityTrack.classList.remove('hidden');
+    const leftPct = (visibilityX / WORLD_W) * 100;
+    visibilityShadow.style.left = `${leftPct.toFixed(4)}%`;
+  };
 
   if (!isWalkable(playerX, playerY, facing)) {
     playerX = 1400;
@@ -564,13 +588,13 @@ function initWorldController(walkableMask) {
       else if (dx > 0) facing = 1;
 
       if (dx !== 0) {
-        const nextX = playerX + dx * 360 * dt;
+        const nextX = playerX + dx * walkSpeedX * dt;
         if (isWalkable(nextX, playerY, facing)) {
           playerX = nextX;
         }
       }
       if (dy !== 0) {
-        const nextY = playerY + dy * 230 * dt;
+        const nextY = playerY + dy * (walkSpeedX * (230 / 360)) * dt;
         if (isWalkable(playerX, nextY, facing)) {
           playerY = nextY;
         }
@@ -645,6 +669,20 @@ function initWorldController(walkableMask) {
 
   worldScene.addEventListener('pointerdown', (event) => {
     if (isWorldLocked()) return;
+    if (teleportEnabled && event.button === 0) {
+      const rect = worldScene.getBoundingClientRect();
+      const clickWx = (event.clientX - rect.left + currentCamX) / scale;
+      const clickWy = (event.clientY - rect.top) / scale;
+      if (isCellWalkable(clickWx, clickWy) && isWalkable(clickWx, clickWy, facing)) {
+        playerX = clickWx;
+        playerY = clickWy;
+        lastScreenX = NaN;
+        lastScreenY = NaN;
+        render();
+        ensureLoop();
+      }
+      return;
+    }
     if (window.worldJoystick && window.worldJoystick.isJoystickPointer(event.pointerId)) return;
     if (event.pointerType === 'touch' && event.clientX <= vw * 0.5) return;
     dragging = true;
@@ -708,6 +746,56 @@ function initWorldController(walkableMask) {
   if (isIntroActive()) {
     applyIntroState();
   }
+
+  let cheatBuffer = '';
+  const openCheatPopup = () => {
+    if (cheatPopup && !cheatPopup.closed) {
+      cheatPopup.focus();
+      return;
+    }
+    const left = Math.max(0, Math.round(window.screenX + (window.outerWidth - 340) * 0.5));
+    const top = Math.max(0, Math.round(window.screenY + (window.outerHeight - 360) * 0.5));
+    cheatPopup = window.open(
+      '/admin-cheat',
+      'chronicles_admin_panel',
+      `width=340,height=360,left=${left},top=${top},menubar=no,toolbar=no,location=no,status=no,resizable=yes`
+    );
+  };
+
+  window.addEventListener('keydown', (event) => {
+    if (isTyping(event.target) || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key.length === 1 && /^[a-z]$/i.test(event.key)) {
+      cheatBuffer = (cheatBuffer + event.key.toLowerCase()).slice(-5);
+      if (cheatBuffer === 'admin') {
+        cheatBuffer = '';
+        openCheatPopup();
+      }
+    }
+  });
+
+  window.addEventListener('message', (event) => {
+    if (event.origin !== window.location.origin) return;
+    if (!cheatPopup || event.source !== cheatPopup) return;
+    const msg = event.data;
+    if (!msg || msg.type !== 'chronicles_admin_cheat') return;
+    if (typeof msg.visibilityX === 'number') {
+      applyVisibilityX(msg.visibilityX);
+    }
+    if (typeof msg.walkSpeed === 'number') {
+      walkSpeedX = Math.max(100, Math.min(1200, msg.walkSpeed));
+    }
+    if (typeof msg.teleportEnabled === 'boolean') {
+      teleportEnabled = msg.teleportEnabled;
+    }
+    if (msg.requestState) {
+      cheatPopup.postMessage({
+        type: 'chronicles_admin_cheat_state',
+        visibilityX,
+        walkSpeed: walkSpeedX,
+        teleportEnabled
+      }, window.location.origin);
+    }
+  });
 }
 
 function isOrganiserSession(data) {

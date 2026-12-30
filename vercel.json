@@ -126,6 +126,19 @@
       ]
     },
     {
+      "source": "/admin-cheat",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-cache, no-store, must-revalidate"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
       "source": "/projects",
       "headers": [
         {
@@ -241,6 +254,10 @@
     {
       "source": "/shop",
       "destination": "/shop.html"
+    },
+    {
+      "source": "/admin-cheat",
+      "destination": "/admin-cheat.html"
     },
     {
       "source": "/projects/:uid",

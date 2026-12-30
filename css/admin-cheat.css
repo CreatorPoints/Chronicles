@@ -1,0 +1,92 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #0b192c;
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, sans-serif;
+  padding: 18px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.cheat-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cheat-title {
+  font-size: 18px;
+  color: #ffeb3b;
+  letter-spacing: 0.02em;
+}
+
+.cheat-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.cheat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cheat-row strong {
+  color: #ffeb3b;
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: #ffeb3b;
+  cursor: pointer;
+}
+
+.cheat-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 235, 59, 0.35);
+  cursor: pointer;
+}
+
+.cheat-toggle input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #ffeb3b;
+  cursor: pointer;
+}
+
+.cheat-status {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.cheat-reset-btn {
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #ffeb3b;
+  background: transparent;
+  color: #ffeb3b;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.cheat-reset-btn:hover {
+  background: #ffeb3b;
+  color: #0b192c;
+}

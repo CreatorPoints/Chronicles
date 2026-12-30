@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chronicles &mdash; World Controls</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" href="/css/admin-cheat.css">
+  </head>
+  <body>
+    <main class="cheat-wrap hidden" id="cheatPanel">
+      <h1 class="cheat-title">World Controls</h1>
+
+      <label class="cheat-field">
+        <span class="cheat-row">
+          <span>visibility_x</span>
+          <strong id="visXVal">9600</strong>
+        </span>
+        <input type="range" id="visXInput" min="0" max="9600" step="10" value="9600">
+      </label>
+
+      <label class="cheat-field">
+        <span class="cheat-row">
+          <span>Walk Speed</span>
+          <strong id="speedVal">360</strong>
+        </span>
+        <input type="range" id="speedInput" min="100" max="1200" step="10" value="360">
+      </label>
+
+      <label class="cheat-toggle">
+        <input type="checkbox" id="tpToggle">
+        <span>Teleport (click land layer only)</span>
+      </label>
+
+      <p class="cheat-status" id="cheatStatus">Connected to /world</p>
+
+      <button type="button" class="cheat-reset-btn" id="resetBtn">Reset Defaults</button>
+    </main>
+
+    <script src="/js/admin-cheat.js" defer></script>
+  </body>
+</html>
