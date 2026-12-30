@@ -56,23 +56,23 @@ body:not([data-beta-world="true"]).is-shop-open .world-scene {
 
 .world-shop-shelf {
   position: absolute;
-  left: 7%;
-  right: 7%;
+  left: 8.5%;
+  right: 8.5%;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(8px, 1.4vw, 18px);
-  padding: 0 clamp(6px, 1vw, 14px);
+  gap: clamp(6px, 1.1vw, 14px);
+  padding: 0 4px;
   align-items: stretch;
 }
 
 .world-shop-shelf-top {
-  top: 27%;
-  height: 22.8%;
+  top: 26%;
+  height: 23.2%;
 }
 
 .world-shop-shelf-bottom {
-  top: 53.2%;
-  height: 19.6%;
+  top: 52.5%;
+  height: 19.8%;
 }
 
 .world-shop-item {

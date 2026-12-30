@@ -316,6 +316,25 @@ function initWorldController(walkableMask) {
   let shopDismissed = false;
   const shopPanelEl = document.getElementById('worldShopPanel');
 
+  const layoutVillageShop = () => {
+    const shopOffsetX = Math.round(-(currentCamX * VILLAGE_SPEED));
+    const shopScreenX = shopOffsetX + SHOP_TARGET_X * scale;
+    const shopScreenY = SHOP_TARGET_Y * scale;
+    const zoomScale = Math.max(1.15, Math.min(2.6, Math.min((vw * 0.88) / (SHOP_WORLD_W * scale), (vh * 0.82) / (SHOP_WORLD_H * scale))));
+    const desiredCenterX = vw * 0.5;
+    const desiredCenterY = vh * 0.54;
+    const tx = desiredCenterX - shopScreenX * zoomScale;
+    const ty = desiredCenterY - shopScreenY * zoomScale;
+    worldScene.style.transformOrigin = '0 0';
+    worldScene.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${zoomScale.toFixed(4)})`;
+    if (shopPanelEl) {
+      shopPanelEl.style.left = `${desiredCenterX.toFixed(1)}px`;
+      shopPanelEl.style.top = `${desiredCenterY.toFixed(1)}px`;
+      shopPanelEl.style.width = `${(SHOP_WORLD_W * scale * zoomScale).toFixed(1)}px`;
+      shopPanelEl.style.height = `${(SHOP_WORLD_H * scale * zoomScale).toFixed(1)}px`;
+    }
+  };
+
   let shopGuideActive = false;
   let shopGuideSide = '';
   const shopGuideBtn = document.createElement('button');
@@ -342,22 +361,11 @@ function initWorldController(walkableMask) {
     worldScene.classList.remove('is-dragging');
     targetCamX = clampCam((SHOP_TARGET_X * scale - vw * 0.5) / VILLAGE_SPEED);
     currentCamX = targetCamX;
-    render();
-    const shopScreenX = -currentCamX * VILLAGE_SPEED + SHOP_TARGET_X * scale;
-    const shopScreenY = SHOP_TARGET_Y * scale;
-    const zoomScale = Math.max(1.15, Math.min(2.6, Math.min((vw * 0.88) / (SHOP_WORLD_W * scale), (vh * 0.82) / (SHOP_WORLD_H * scale))));
-    const desiredCenterX = vw * 0.5;
-    const desiredCenterY = vh * 0.54;
-    const translateX = desiredCenterX - shopScreenX;
-    const translateY = desiredCenterY - shopScreenY;
-    worldScene.style.transformOrigin = `${Math.round(shopScreenX)}px ${Math.round(shopScreenY)}px`;
-    worldScene.style.transform = `translate3d(${Math.round(translateX)}px, ${Math.round(translateY)}px, 0) scale(${zoomScale.toFixed(3)})`;
-    if (shopPanelEl) {
-      shopPanelEl.style.left = `${Math.round(desiredCenterX)}px`;
-      shopPanelEl.style.top = `${Math.round(desiredCenterY)}px`;
-      shopPanelEl.style.width = `${Math.round(SHOP_WORLD_W * scale * zoomScale)}px`;
-      shopPanelEl.style.height = `${Math.round(SHOP_WORLD_H * scale * zoomScale)}px`;
+    for (let i = 0; i < layers.length; i += 1) {
+      layers[i].lastX = NaN;
     }
+    render();
+    layoutVillageShop();
     window.worldShopOverlay.open(() => {
       shopDismissed = true;
       worldScene.style.transform = '';
@@ -662,6 +670,8 @@ function initWorldController(walkableMask) {
       render();
       if (isIntroActive()) {
         updateIntroZoomOrigin();
+      } else if (isShopOpen()) {
+        layoutVillageShop();
       }
     });
   }, { passive: true });
