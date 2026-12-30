@@ -139,12 +139,12 @@ body.is-shop-open .world-shop-panel {
   max-width: 100%;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 3px;
   background: rgba(11, 25, 44, 0.94);
-  border: 1px solid rgba(255, 235, 59, 0.5);
+  border: 0.8px solid rgba(255, 235, 59, 0.5);
   border-radius: 999px;
-  padding: 2px 8px;
-  font-size: clamp(9.5px, 0.92vw, 11.5px);
+  padding: 1.5px 6px;
+  font-size: 6.8px;
   line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
@@ -156,7 +156,7 @@ body.is-shop-open .world-shop-panel {
   color: #ffeb3b;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 135px;
+  max-width: 82px;
 }
 
 .world-shop-price {
@@ -172,77 +172,81 @@ body.is-shop-open .world-shop-panel {
 
 .world-shop-counter {
   position: absolute;
-  left: 7%;
-  right: 7%;
-  top: 75.5%;
+  left: 7.5%;
+  right: 8.8%;
+  top: 76.2%;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 4px;
 }
 
 .world-shop-balance {
-  font-family: 'DynaPuff', cursive;
-  font-size: clamp(13px, 1.4vw, 18px);
-  color: #ffeb3b;
-  background: rgba(11, 25, 44, 0.85);
-  border: 1.5px solid rgba(255, 235, 59, 0.55);
-  border-radius: 9999px;
-  padding: 4px 12px;
+  font-family: 'Gaegu', cursive;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #1f1406;
+  background: transparent;
+  border: none;
+  padding: 0 2px;
 }
 
 .world-shop-pager {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .world-shop-pager-btn {
-  width: 28px;
-  height: 28px;
+  width: 18px;
+  height: 18px;
   border-radius: 9999px;
-  border: 1.5px solid #ffeb3b;
-  background: rgba(11, 25, 44, 0.88);
-  color: #ffeb3b;
-  font-size: 18px;
+  border: 1px solid rgba(31, 20, 6, 0.55);
+  background: rgba(255, 235, 59, 0.35);
+  color: #1f1406;
+  font-size: 12px;
   line-height: 1;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .world-shop-pager-btn:disabled {
-  opacity: 0.4;
+  opacity: 0.38;
   cursor: not-allowed;
 }
 
 .world-shop-pager-label {
   font-family: 'Gaegu', cursive;
   font-weight: 700;
-  font-size: 16px;
-  color: #f8fafc;
+  font-size: 12px;
+  color: #1f1406;
 }
 
 .world-shop-toolbar {
   position: absolute;
-  left: 7%;
-  right: 7%;
-  top: 85.5%;
+  left: 7.5%;
+  right: 8.8%;
+  top: 85.2%;
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 
 .world-shop-input,
 .world-shop-select,
 .world-shop-filter {
-  border-radius: 10px;
-  border: 1.5px solid rgba(255, 235, 59, 0.4);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 235, 59, 0.38);
   background: rgba(11, 25, 44, 0.92);
   color: #f8fafc;
   font-family: 'Sniglet', cursive, sans-serif;
-  font-size: 10.5px;
-  padding: 5px 8px;
+  font-size: 7.8px;
+  padding: 3.5px 7px;
   outline: none;
   transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
@@ -250,16 +254,16 @@ body.is-shop-open .world-shop-panel {
 .world-shop-select {
   appearance: none;
   -webkit-appearance: none;
-  padding-right: 22px;
+  padding-right: 18px;
   flex: 0 0 auto;
   cursor: pointer;
   background-image:
     linear-gradient(45deg, transparent 50%, #ffeb3b 50%),
     linear-gradient(135deg, #ffeb3b 50%, transparent 50%);
   background-position:
-    calc(100% - 13px) 50%,
-    calc(100% - 8px) 50%;
-  background-size: 4px 4px, 4px 4px;
+    calc(100% - 10px) 50%,
+    calc(100% - 7px) 50%;
+  background-size: 3px 3px, 3px 3px;
   background-repeat: no-repeat;
 }
 
@@ -270,24 +274,28 @@ body.is-shop-open .world-shop-panel {
 
 .world-shop-input {
   flex: 1 1 0%;
-  min-width: 80px;
+  min-width: 70px;
 }
 
 .world-shop-input:focus,
 .world-shop-select:focus {
   border-color: #ffeb3b;
-  box-shadow: 0 0 0 2px rgba(255, 235, 59, 0.22);
+  box-shadow: 0 0 0 1.5px rgba(255, 235, 59, 0.22);
 }
 
 .world-shop-filter {
   border-radius: 999px;
   font-family: 'Gaegu', cursive;
-  font-size: 12px;
+  font-size: 9.2px;
   font-weight: 700;
-  padding: 4px 10px;
+  padding: 2.5px 8px;
   flex: 0 0 auto;
   cursor: pointer;
   white-space: nowrap;
+}
+
+body.is-shop-open .world-orpheus {
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .world-shop-filter:hover,

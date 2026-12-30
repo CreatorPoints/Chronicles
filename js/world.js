@@ -367,9 +367,15 @@ function initWorldController(walkableMask) {
     worldScene.classList.remove('is-dragging');
     targetCamX = clampCam(SHOP_TARGET_X * scale - vw * 0.5);
     currentCamX = targetCamX;
+    if (playerX >= SHOP_X - 80) {
+      playerX = SHOP_X - 110;
+      facing = 1;
+    }
     for (let i = 0; i < layers.length; i += 1) {
       layers[i].lastX = NaN;
     }
+    lastScreenX = NaN;
+    lastScreenY = NaN;
     render();
     layoutVillageShop();
     window.worldShopOverlay.open(() => {
