@@ -306,7 +306,7 @@ function initWorldController(walkableMask) {
   let lastLogicY = NaN;
 
   const SHOP_TARGET_X = 7240;
-  const SHOP_TARGET_Y = 532;
+  const SHOP_TARGET_Y = 597;
   const SHOP_WORLD_W = 849;
   const SHOP_WORLD_H = 540;
   const VILLAGE_SPEED = 0.95;
