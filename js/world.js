@@ -305,10 +305,15 @@ function initWorldController(walkableMask) {
   let lastLogicX = NaN;
   let lastLogicY = NaN;
 
-  const SHOP_TARGET_X = 8207;
-  const SHOP_ARRIVE_RADIUS = 320;
-  const SHOP_RESET_RADIUS = 520;
+  const SHOP_TARGET_X = 7240;
+  const SHOP_TARGET_Y = 532;
+  const SHOP_WORLD_W = 849;
+  const SHOP_WORLD_H = 540;
+  const VILLAGE_SPEED = 0.95;
+  const SHOP_ARRIVE_RADIUS = 260;
+  const SHOP_RESET_RADIUS = 460;
   let shopDismissed = false;
+  const shopPanelEl = document.getElementById('worldShopPanel');
 
   let shopGuideActive = false;
   let shopGuideSide = '';
@@ -334,14 +339,23 @@ function initWorldController(walkableMask) {
     manualPan = false;
     dragging = false;
     worldScene.classList.remove('is-dragging');
-    targetCamX = clampCam(SHOP_TARGET_X * scale - vw * 0.5);
+    targetCamX = clampCam((SHOP_TARGET_X * scale - vw * 0.5) / VILLAGE_SPEED);
     currentCamX = targetCamX;
     render();
-    const focusX = Math.max(0, Math.min(vw, -currentCamX + SHOP_TARGET_X * scale));
-    const focusY = Math.max(0, Math.min(vh, 620 * scale));
-    worldScene.style.transformOrigin = `${Math.round(focusX)}px ${Math.round(focusY)}px`;
+    const shopScreenX = Math.max(0, Math.min(vw, -currentCamX * VILLAGE_SPEED + SHOP_TARGET_X * scale));
+    const shopScreenY = Math.max(0, Math.min(vh, SHOP_TARGET_Y * scale));
+    const zoomScale = Math.max(1.2, Math.min(2.4, Math.min((vw * 0.86) / (SHOP_WORLD_W * scale), (vh * 0.82) / (SHOP_WORLD_H * scale))));
+    worldScene.style.transformOrigin = `${Math.round(shopScreenX)}px ${Math.round(shopScreenY)}px`;
+    worldScene.style.transform = `scale(${zoomScale.toFixed(3)})`;
+    if (shopPanelEl) {
+      shopPanelEl.style.left = `${Math.round(shopScreenX)}px`;
+      shopPanelEl.style.top = `${Math.round(shopScreenY)}px`;
+      shopPanelEl.style.width = `${Math.round(SHOP_WORLD_W * scale * zoomScale)}px`;
+      shopPanelEl.style.height = `${Math.round(SHOP_WORLD_H * scale * zoomScale)}px`;
+    }
     window.worldShopOverlay.open(() => {
       shopDismissed = true;
+      worldScene.style.transform = '';
       updateIntroZoomOrigin();
     });
   };

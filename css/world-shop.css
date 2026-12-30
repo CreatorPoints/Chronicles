@@ -1,5 +1,4 @@
 body:not([data-beta-world="true"]).is-shop-open .world-scene {
-  transform: scale(1.85);
   cursor: default;
 }
 
@@ -7,12 +6,7 @@ body:not([data-beta-world="true"]).is-shop-open .world-scene {
   position: fixed;
   inset: 0;
   z-index: 220;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 68px 18px 20px;
-  background: rgba(5, 10, 20, 0.56);
+  background: transparent;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.35s ease;
@@ -47,44 +41,36 @@ body:not([data-beta-world="true"]).is-shop-open .world-scene {
 }
 
 .world-shop-panel {
-  position: relative;
-  width: min(94vw, 960px);
-  aspect-ratio: 1694 / 1040;
-  transform: scale(0.88) translateY(18px);
-  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: min(86vw, 900px);
+  aspect-ratio: 849 / 540;
+  transform: translate(-50%, -50%) scale(0.9);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .world-shop-overlay.is-open .world-shop-panel {
-  transform: scale(1) translateY(0);
-}
-
-.world-shop-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-  user-select: none;
+  transform: translate(-50%, -50%) scale(1);
 }
 
 .world-shop-shelf {
   position: absolute;
-  left: 11.5%;
-  right: 11.5%;
+  left: 7%;
+  right: 7%;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 2.2%;
+  gap: 2%;
 }
 
 .world-shop-shelf-top {
-  top: 23.5%;
-  height: 22.5%;
+  top: 27.5%;
+  height: 21.5%;
 }
 
 .world-shop-shelf-bottom {
-  top: 50%;
-  height: 22.5%;
+  top: 53.8%;
+  height: 18.2%;
 }
 
 .world-shop-item {
@@ -157,14 +143,14 @@ body:not([data-beta-world="true"]).is-shop-open .world-scene {
 
 .world-shop-counter {
   position: absolute;
-  left: 11.5%;
-  right: 11.5%;
-  top: 76.5%;
+  left: 7%;
+  right: 7%;
+  top: 75.5%;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 
 .world-shop-balance {
@@ -209,13 +195,13 @@ body:not([data-beta-world="true"]).is-shop-open .world-scene {
 
 .world-shop-toolbar {
   position: absolute;
-  left: 11.5%;
-  right: 11.5%;
-  top: 85.5%;
+  left: 7%;
+  right: 7%;
+  top: 84.5%;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .world-shop-input,

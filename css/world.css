@@ -272,6 +272,10 @@ body:not([data-beta-world="true"]).is-intro-active .world-scene {
   pointer-events: none;
 }
 
+body:not([data-beta-world="true"]) [data-tile-layer="village"] .world-tile-img {
+  top: -6%;
+}
+
 .world-shop-guide {
   position: fixed;
   top: 50%;
