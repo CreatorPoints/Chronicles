@@ -368,19 +368,99 @@ function initWorldController(walkableMask) {
     worldCamera.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${zoomScale.toFixed(4)})`;
   };
 
+  const SHOP_PATH_WAYPOINTS = [
+    [2200, 862], [2400, 865], [2600, 871], [2800, 870], [3000, 862],
+    [3200, 860], [3400, 872], [3600, 904], [3800, 951], [4000, 956],
+    [4200, 933], [4400, 919], [4600, 901], [4800, 882], [5000, 883],
+    [5200, 871], [5400, 877], [5600, 888], [5800, 891], [6000, 920],
+    [6200, 922], [6400, 928], [6600, 935], [6800, 936], [7000, 948],
+    [7200, 957], [7240, 898]
+  ];
+
+  const pathGuideLayer = document.createElement('div');
+  pathGuideLayer.className = 'world-pano-layer world-path-guide hidden';
+  pathGuideLayer.dataset.speed = '1.00';
+  const landLayerEl = worldCamera.querySelector('[data-tile-layer="land"]');
+  if (landLayerEl && landLayerEl.nextSibling) {
+    worldCamera.insertBefore(pathGuideLayer, landLayerEl.nextSibling);
+  } else {
+    worldCamera.appendChild(pathGuideLayer);
+  }
+  layers.push({ el: pathGuideLayer, speed: 1, lastX: NaN, tiles: null });
+
   let shopGuideActive = false;
-  let shopGuideSide = '';
-  const shopGuideBtn = document.createElement('button');
-  shopGuideBtn.type = 'button';
-  shopGuideBtn.className = 'world-shop-guide hidden';
-  shopGuideBtn.setAttribute('aria-label', 'Dismiss shop direction indicator');
-  document.body.appendChild(shopGuideBtn);
+  let lastGuideIdx = -1;
+  const ARROW_SPACING = 95;
+
+  const sampleShopPath = (px, py) => {
+    const startPts = [];
+    if (px < SHOP_PATH_WAYPOINTS[0][0]) {
+      startPts.push([px, py], [SHOP_PATH_WAYPOINTS[0][0], SHOP_PATH_WAYPOINTS[0][1]]);
+      for (let i = 1; i < SHOP_PATH_WAYPOINTS.length; i += 1) {
+        startPts.push(SHOP_PATH_WAYPOINTS[i]);
+      }
+    } else if (px <= SHOP_TARGET_X) {
+      let idx = 0;
+      let best = Infinity;
+      for (let i = 0; i < SHOP_PATH_WAYPOINTS.length; i += 1) {
+        const d = Math.abs(SHOP_PATH_WAYPOINTS[i][0] - px);
+        if (d < best) {
+          best = d;
+          idx = i;
+        }
+      }
+      startPts.push([px, py]);
+      for (let i = idx; i < SHOP_PATH_WAYPOINTS.length; i += 1) {
+        if (SHOP_PATH_WAYPOINTS[i][0] >= px - 20) {
+          startPts.push(SHOP_PATH_WAYPOINTS[i]);
+        }
+      }
+    } else {
+      startPts.push([px, py], [SHOP_TARGET_X, 950], [SHOP_TARGET_X, 898]);
+    }
+    return startPts;
+  };
+
+  const renderPathArrows = (px, py) => {
+    pathGuideLayer.replaceChildren();
+    const pts = sampleShopPath(px, py);
+    if (pts.length < 2) return;
+    const frag = document.createDocumentFragment();
+    let carry = ARROW_SPACING * 0.6;
+    let arrowIdx = 0;
+    for (let i = 0; i < pts.length - 1; i += 1) {
+      const [x1, y1] = pts[i];
+      const [x2, y2] = pts[i + 1];
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const segLen = Math.hypot(dx, dy);
+      if (segLen < 1) continue;
+      const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI - 45;
+      let dist = carry;
+      while (dist <= segLen) {
+        const t = dist / segLen;
+        const ax = x1 + dx * t;
+        const ay = y1 + dy * t;
+        const el = document.createElement('div');
+        el.className = 'world-path-arrow';
+        el.style.left = `${((ax / WORLD_W) * 100).toFixed(4)}%`;
+        el.style.top = `${((ay / WORLD_H) * 100).toFixed(4)}%`;
+        el.style.transform = `rotate(${angleDeg.toFixed(1)}deg)`;
+        el.style.animationDelay = `${((arrowIdx % 10) * 0.14).toFixed(2)}s`;
+        frag.appendChild(el);
+        arrowIdx += 1;
+        dist += ARROW_SPACING;
+      }
+      carry = dist - segLen;
+    }
+    pathGuideLayer.appendChild(frag);
+  };
 
   const hideShopGuide = () => {
     shopGuideActive = false;
-    shopGuideSide = '';
-    shopGuideBtn.classList.add('hidden');
-    shopGuideBtn.classList.remove('is-left', 'is-right');
+    lastGuideIdx = -1;
+    pathGuideLayer.classList.add('hidden');
+    pathGuideLayer.replaceChildren();
   };
 
   const openVillageShop = () => {
@@ -429,17 +509,13 @@ function initWorldController(walkableMask) {
       return;
     }
     if (!shopGuideActive) return;
-    const side = deltaX > 0 ? 'right' : 'left';
-    if (side !== shopGuideSide) {
-      shopGuideSide = side;
-      shopGuideBtn.classList.remove('is-left', 'is-right');
-      shopGuideBtn.classList.add(side === 'right' ? 'is-right' : 'is-left');
-      shopGuideBtn.textContent = side === 'right' ? 'Shop \u2192' : '\u2190 Shop';
+    const guideBucket = Math.floor(px / 70) * 100 + Math.floor(py / 40);
+    if (guideBucket !== lastGuideIdx) {
+      lastGuideIdx = guideBucket;
+      renderPathArrows(px, py);
     }
-    shopGuideBtn.classList.remove('hidden');
+    pathGuideLayer.classList.remove('hidden');
   };
-
-  shopGuideBtn.addEventListener('click', hideShopGuide);
 
   window.worldShopGuide = {
     show: () => {
@@ -450,7 +526,11 @@ function initWorldController(walkableMask) {
         return;
       }
       shopGuideActive = true;
-      shopGuideSide = '';
+      lastGuideIdx = -1;
+      for (let i = 0; i < layers.length; i += 1) {
+        layers[i].lastX = NaN;
+      }
+      render();
       updateShopGuide(playerX, playerY);
     },
     hide: hideShopGuide
