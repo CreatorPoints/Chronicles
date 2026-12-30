@@ -257,7 +257,7 @@ function initWorldController(walkableMask) {
     if (wx < 560 || wx > WORLD_W - 80 || wy < 790 || wy > WORLD_H - 16) {
       return false;
     }
-    if (wx >= 6855 && wx <= 7624 && wy <= 872) {
+    if (wx >= 6825 && wx <= 7655 && wy <= 872) {
       return false;
     }
     if (!walkableMask) return true;
