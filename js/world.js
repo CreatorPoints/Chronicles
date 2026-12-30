@@ -374,8 +374,6 @@ function initWorldController(walkableMask) {
     window.worldShopOverlay.open(() => {
       shopDismissed = true;
       worldCamera.style.transform = '';
-      worldCamera.style.transformOrigin = '';
-      updateIntroZoomOrigin();
     });
   };
 
