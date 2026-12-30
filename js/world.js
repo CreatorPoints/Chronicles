@@ -310,9 +310,9 @@ function initWorldController(walkableMask) {
   const SHOP_WORLD_W = 849;
   const SHOP_WORLD_H = 540;
   const VILLAGE_SPEED = 0.95;
-  const SHOP_ARRIVE_RADIUS = 260;
-  const SHOP_RESET_RADIUS = 460;
-  const SHOP_TRIGGER_MAX_Y = 875;
+  const SHOP_ARRIVE_HALF_W = SHOP_WORLD_W * 0.42;
+  const SHOP_RESET_HALF_W = SHOP_WORLD_W * 0.65;
+  const SHOP_TRIGGER_MAX_Y = 920;
   let shopDismissed = false;
   const shopPanelEl = document.getElementById('worldShopPanel');
 
@@ -365,12 +365,19 @@ function initWorldController(walkableMask) {
     });
   };
 
+  const getShopScreenDeltaX = (px) => {
+    const shopScreenX = -currentCamX * VILLAGE_SPEED + SHOP_TARGET_X * scale;
+    const playerScreenX = -currentCamX + px * scale;
+    return shopScreenX - playerScreenX;
+  };
+
   const updateShopGuide = (px, py = playerY) => {
-    const dist = SHOP_TARGET_X - px;
-    if (Math.abs(dist) > SHOP_RESET_RADIUS || py > SHOP_TRIGGER_MAX_Y + 40) {
+    const deltaX = getShopScreenDeltaX(px);
+    const absWorldDist = Math.abs(deltaX) / Math.max(0.01, scale);
+    if (absWorldDist > SHOP_RESET_HALF_W || py > SHOP_TRIGGER_MAX_Y + 40) {
       shopDismissed = false;
     }
-    if (Math.abs(dist) <= SHOP_ARRIVE_RADIUS && py <= SHOP_TRIGGER_MAX_Y) {
+    if (absWorldDist <= SHOP_ARRIVE_HALF_W && py <= SHOP_TRIGGER_MAX_Y) {
       hideShopGuide();
       if (!shopDismissed && !isShopOpen() && !isIntroActive()) {
         openVillageShop();
@@ -378,7 +385,7 @@ function initWorldController(walkableMask) {
       return;
     }
     if (!shopGuideActive) return;
-    const side = dist > 0 ? 'right' : 'left';
+    const side = deltaX > 0 ? 'right' : 'left';
     if (side !== shopGuideSide) {
       shopGuideSide = side;
       shopGuideBtn.classList.remove('is-left', 'is-right');
@@ -392,14 +399,15 @@ function initWorldController(walkableMask) {
 
   window.worldShopGuide = {
     show: () => {
-      if (Math.abs(SHOP_TARGET_X - playerX) <= SHOP_ARRIVE_RADIUS) {
+      const absWorldDist = Math.abs(getShopScreenDeltaX(playerX)) / Math.max(0.01, scale);
+      if (absWorldDist <= SHOP_ARRIVE_HALF_W && playerY <= SHOP_TRIGGER_MAX_Y) {
         shopDismissed = false;
         openVillageShop();
         return;
       }
       shopGuideActive = true;
       shopGuideSide = '';
-      updateShopGuide(playerX);
+      updateShopGuide(playerX, playerY);
     },
     hide: hideShopGuide
   };
