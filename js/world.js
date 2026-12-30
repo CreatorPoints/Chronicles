@@ -435,7 +435,7 @@ function initWorldController(walkableMask) {
       const dy = y2 - y1;
       const segLen = Math.hypot(dx, dy);
       if (segLen < 1) continue;
-      const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI - 45;
+      const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI + 45;
       let dist = carry;
       while (dist <= segLen) {
         const t = dist / segLen;
