@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="/css/navbar.css">
     <link rel="stylesheet" href="/css/dashboard.css">
     <link rel="stylesheet" href="/css/world.css?v=2">
-    <link rel="stylesheet" href="/css/world-shop.css?v=3">
+    <link rel="stylesheet" href="/css/world-shop.css?v=4">
   </head>
   <body>
     <div class="world-loader hidden" id="worldLoader" role="status" aria-live="polite">
@@ -37,7 +37,10 @@
         <div class="world-pano-layer" data-speed="0.82" data-tile-layer="layer-1"></div>
         <div class="world-pano-layer" data-speed="0.91" data-tile-layer="layer-0"></div>
         <div class="world-pano-layer" data-speed="1.00" data-tile-layer="land"></div>
-        <div class="world-pano-layer" data-speed="0.95" data-tile-layer="village"></div>
+        <div class="world-pano-layer" data-speed="0.95" data-tile-layer="village-v2"></div>
+        <div class="world-pano-layer" data-speed="1.00">
+          <img src="/assets/world/bg-static/world-shop.webp" alt="Village Shop" class="world-shop-building" decoding="async">
+        </div>
         <div class="world-pano-layer" data-speed="1.00" data-grass-back></div>
         <div class="world-actor-track" data-speed="1.00">
           <div class="world-orpheus" role="img" aria-label="Orpheus walking">
@@ -189,7 +192,7 @@
     <script src="/js/world-grass.js" defer></script>
     <script src="/js/world-joystick.js" defer></script>
     <script src="/js/world-shop.js?v=2" defer></script>
-    <script src="/js/world.js?v=3" defer></script>
+    <script src="/js/world.js?v=4" defer></script>
     <script src="/js/scroll-menu.js" defer></script>
     <script src="/js/landscape-guard.js" defer></script>
     <script src="/js/telemetry.js" defer></script>

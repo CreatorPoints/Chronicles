@@ -32,7 +32,7 @@ const TILE_MANIFEST = {
   'layer-2': [1, 2, 3, 4],
   'layer-1': [0, 1, 2, 3],
   'layer-0': [0, 1, 2, 3, 4],
-  village: [3, 4],
+  'village-v2': [3, 4],
   land: [0, 1, 2, 3, 4]
 };
 
@@ -44,7 +44,7 @@ const LAYER_LABELS = {
   'layer-2': 'Sprouting the back woods...',
   'layer-1': 'Planting the trees...',
   'layer-0': 'Growing the distant forest...',
-  village: 'Building the village...',
+  'village-v2': 'Building the village...',
   land: 'Shaping the island...'
 };
 
@@ -150,6 +150,7 @@ async function preloadWorldTiles() {
   }
   jobs.push({ layer: '_extra', index: 0, url: '/assets/world/bg-static/ground-extras.webp', label: 'Growing the grass...' });
   jobs.push({ layer: '_extra', index: 1, url: '/assets/orpheus-walk-v3.webp?v=3', label: 'Waking Orpheus...' });
+  jobs.push({ layer: '_extra', index: 2, url: '/assets/world/bg-static/world-shop.webp', label: 'Opening the shop...' });
 
   const total = jobs.length;
   let done = 0;
@@ -307,12 +308,12 @@ function initWorldController(walkableMask) {
   let lastLogicY = NaN;
 
   const SHOP_X = 6815;
-  const SHOP_Y = 327;
+  const SHOP_Y = 354;
   const SHOP_WORLD_W = 849;
-  const SHOP_WORLD_H = 540;
+  const SHOP_WORLD_H = 513;
   const SHOP_TARGET_X = SHOP_X + SHOP_WORLD_W * 0.5;
   const SHOP_TARGET_Y = SHOP_Y + SHOP_WORLD_H * 0.5;
-  const VILLAGE_SPEED = 0.95;
+  const SHOP_SPEED = 1.00;
   const SHOP_ARRIVE_HALF_W = SHOP_WORLD_W * 0.42;
   const SHOP_RESET_HALF_W = SHOP_WORLD_W * 0.65;
   const SHOP_TRIGGER_MAX_Y = 920;
@@ -320,7 +321,7 @@ function initWorldController(walkableMask) {
   const shopPanelEl = document.getElementById('worldShopPanel');
 
   const layoutVillageShop = () => {
-    const shopOffsetX = Math.round(-(currentCamX * VILLAGE_SPEED));
+    const shopOffsetX = Math.round(-(currentCamX * SHOP_SPEED));
     const shopScreenX = shopOffsetX + SHOP_TARGET_X * scale;
     const shopScreenY = SHOP_TARGET_Y * scale;
     const zoomScale = Math.max(1.15, Math.min(2.4, Math.min((vw * 0.88) / (SHOP_WORLD_W * scale), (vh * 0.80) / (SHOP_WORLD_H * scale))));
@@ -364,7 +365,7 @@ function initWorldController(walkableMask) {
     manualPan = false;
     dragging = false;
     worldScene.classList.remove('is-dragging');
-    targetCamX = clampCam((SHOP_TARGET_X * scale - vw * 0.5) / VILLAGE_SPEED);
+    targetCamX = clampCam(SHOP_TARGET_X * scale - vw * 0.5);
     currentCamX = targetCamX;
     for (let i = 0; i < layers.length; i += 1) {
       layers[i].lastX = NaN;
@@ -378,9 +379,7 @@ function initWorldController(walkableMask) {
   };
 
   const getShopScreenDeltaX = (px) => {
-    const shopScreenX = -currentCamX * VILLAGE_SPEED + SHOP_TARGET_X * scale;
-    const playerScreenX = -currentCamX + px * scale;
-    return shopScreenX - playerScreenX;
+    return (SHOP_TARGET_X - px) * scale;
   };
 
   const updateShopGuide = (px, py = playerY) => {
