@@ -661,6 +661,7 @@ function initWorldController(walkableMask) {
       }
     }
 
+    let actuallyMoved = false;
     const moving = dx !== 0 || dy !== 0;
     if (moving) {
       manualPan = false;
@@ -674,16 +675,18 @@ function initWorldController(walkableMask) {
         const nextX = playerX + dx * walkSpeedX * dt;
         if (isWalkable(nextX, playerY, facing)) {
           playerX = nextX;
+          actuallyMoved = true;
         }
       }
       if (dy !== 0) {
         const nextY = playerY + dy * (walkSpeedX * (230 / 360)) * dt;
         if (isWalkable(playerX, nextY, facing)) {
           playerY = nextY;
+          actuallyMoved = true;
         }
       }
     }
-    isWalking = moving;
+    isWalking = actuallyMoved;
 
     if (!manualPan) {
       targetCamX = clampCam(playerX * scale - vw * 0.5);
