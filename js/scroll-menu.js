@@ -608,7 +608,7 @@ async function renderSettingsTab() {
 
     const htLink = document.createElement('a');
     htLink.className = 'scroll-action-btn';
-    htLink.href = me.hackatimeConnected ? '/auth/hackatime/login' : '/auth/hackatime/login';
+    htLink.href = '/auth/hackatime/login';
     htLink.textContent = me.hackatimeConnected ? 'Reconnect Hackatime' : 'Connect Hackatime';
     actions.appendChild(htLink);
 
@@ -639,10 +639,6 @@ function selectScrollTab(tabId) {
     closeScrollMenu();
     if (window.worldShopGuide && typeof window.worldShopGuide.show === 'function') {
       window.worldShopGuide.show();
-      return;
-    }
-    if (!window.location.pathname.toLowerCase().startsWith('/shop')) {
-      window.location.href = '/shop';
     }
     return;
   }
