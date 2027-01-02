@@ -12,6 +12,7 @@ function createWorldAudioController() {
   let started = false;
   let muted = false;
   let lastPlayerX = 1280;
+  let suspendTimer = null;
 
   const updateButton = () => {
     if (!toggleBtn) return;
@@ -102,12 +103,53 @@ function createWorldAudioController() {
     });
   }
 
+  const cancelSuspend = () => {
+    if (suspendTimer !== null) {
+      window.clearTimeout(suspendTimer);
+      suspendTimer = null;
+    }
+  };
+
+  const fadeMasterTo = (target, durationSec) => {
+    if (!ctx || !masterGain) return;
+    const now = ctx.currentTime;
+    masterGain.gain.cancelScheduledValues(now);
+    masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+    masterGain.gain.linearRampToValueAtTime(target, now + durationSec);
+  };
+
+  const resumeWithFade = () => {
+    if (!ctx || !masterGain || muted || document.hidden) return;
+    cancelSuspend();
+    if (ctx.state === 'suspended') {
+      const now = ctx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setValueAtTime(0, now);
+      ctx.resume().then(() => {
+        if (!document.hidden && !muted) {
+          fadeMasterTo(1, 0.55);
+        }
+      }).catch(() => {});
+      return;
+    }
+    fadeMasterTo(1, 0.55);
+  };
+
   document.addEventListener('visibilitychange', () => {
-    if (!ctx) return;
-    if (document.hidden && ctx.state === 'running') {
-      ctx.suspend().catch(() => {});
-    } else if (!document.hidden && !muted && ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
+    if (!ctx || !masterGain) return;
+    if (document.hidden) {
+      cancelSuspend();
+      if (ctx.state === 'running') {
+        fadeMasterTo(0, 0.35);
+        suspendTimer = window.setTimeout(() => {
+          suspendTimer = null;
+          if (document.hidden && ctx && ctx.state === 'running') {
+            ctx.suspend().catch(() => {});
+          }
+        }, 400);
+      }
+    } else if (!muted) {
+      resumeWithFade();
     }
   });
 

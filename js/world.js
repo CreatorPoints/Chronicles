@@ -191,7 +191,7 @@ function mountTileLayers(scene) {
       tiles.push({ el: img, idx, visible: true });
     }
     host.appendChild(frag);
-    tiledLayers.push({ el: host, speed: Number(host.dataset.speed || 1), lastX: NaN, tiles });
+    tiledLayers.push({ el: host, name, speed: Number(host.dataset.speed || 1), lastX: NaN, tiles });
   }
   return tiledLayers;
 }
@@ -224,10 +224,11 @@ function initWorldController(walkableMask) {
       const layer = layers[i];
       layer.el.style.width = `${totalLayerPxW}px`;
       if (layer.tiles) {
+        const overlap = layer.name === 'cloud' ? 0 : 1;
         for (let j = 0; j < layer.tiles.length; j += 1) {
           const tile = layer.tiles[j];
           tile.el.style.left = `${tile.idx * tilePxW}px`;
-          tile.el.style.width = `${tilePxW}px`;
+          tile.el.style.width = `${tile.idx < TILE_COUNT - 1 ? tilePxW + overlap : tilePxW}px`;
         }
       }
     }
