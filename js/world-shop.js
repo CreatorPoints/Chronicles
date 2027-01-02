@@ -69,6 +69,8 @@
   let onCloseCallback = null;
   let isOpen = false;
   let loading = false;
+  let pendingReload = false;
+  let shopEventSource = null;
 
   const getVariants = (item) => (Array.isArray(item?.variants) && item.variants.length > 0 ? item.variants : null);
   const getSelectedVariant = () => {
@@ -259,10 +261,13 @@
   };
 
   const loadShop = async () => {
-    if (loading) return;
+    if (loading) {
+      pendingReload = true;
+      return;
+    }
     loading = true;
     try {
-      const res = await fetch('/auth/shop', { credentials: 'same-origin' });
+      const res = await fetch('/auth/shop', { credentials: 'same-origin', cache: 'no-store' });
       if (!res.ok) throw new Error('Could not load shop.');
       const data = await res.json();
       state = {
@@ -284,8 +289,33 @@
       showBanner(err.message || 'Could not load shop.', true);
     } finally {
       loading = false;
+      if (pendingReload) {
+        pendingReload = false;
+        loadShop();
+      }
     }
   };
+
+  const startShopStream = () => {
+    if (shopEventSource || typeof EventSource !== 'function') return;
+    const es = new EventSource('/auth/shop/stream', { withCredentials: true });
+    es.addEventListener('shop_sync', () => {
+      if (isOpen) {
+        loadShop();
+      }
+    });
+    shopEventSource = es;
+  };
+
+  const stopShopStream = () => {
+    if (!shopEventSource) return;
+    try {
+      shopEventSource.close();
+    } catch {}
+    shopEventSource = null;
+  };
+
+  window.addEventListener('beforeunload', stopShopStream);
 
   const open = (onClose) => {
     if (isOpen) return;
@@ -299,11 +329,13 @@
     document.body.classList.add('is-shop-open');
     window.requestAnimationFrame(() => overlay.classList.add('is-open'));
     loadShop();
+    startShopStream();
   };
 
   const close = () => {
     if (!isOpen) return;
     isOpen = false;
+    stopShopStream();
     closeModal();
     clearBanner();
     overlay.classList.remove('is-open');
