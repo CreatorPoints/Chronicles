@@ -13,7 +13,7 @@
     if (typeof rawUrl !== 'string') return '';
     const trimmed = rawUrl.trim();
     if (/^\/assets\/[a-zA-Z0-9_\/-]+\.(png|jpg|jpeg|webp|svg|gif)$/.test(trimmed)) {
-      return trimmed.startsWith('/assets/shop/') ? `${trimmed}?v=2` : trimmed;
+      return trimmed.startsWith('/assets/shop/') ? `${trimmed}?v=3` : trimmed;
     }
     try {
       const parsed = new URL(trimmed);
