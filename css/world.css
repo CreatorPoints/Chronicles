@@ -136,6 +136,16 @@
   transform: translate3d(0, 0, 0);
 }
 
+.world-palm-tree {
+  position: absolute;
+  left: 9.895833%;
+  top: 17.685185%;
+  width: 6.833333%;
+  height: 51.851852%;
+  max-width: none;
+  pointer-events: none;
+}
+
 .world-grass-clump {
   position: absolute;
   background-image: url('/assets/world/bg-static/ground-extras.webp');
