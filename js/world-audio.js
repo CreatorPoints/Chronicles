@@ -1,7 +1,7 @@
 const WORLD_AUDIO_SOURCES = [
   { url: '/assets/audio/seashore.mp3', xStart: 0, xEnd: 750, fade: 900, maxGain: 0.72 },
   { url: '/assets/audio/gulls.mp3', xStart: 350, xEnd: 1150, fade: 850, maxGain: 0.36 },
-  { url: '/assets/audio/forest.mp3', xStart: 2100, xEnd: 6800, fade: 850, maxGain: 0.62 }
+  { url: '/assets/audio/forest.mp3', xStart: 2100, xEnd: 9600, fade: 850, maxGain: 0.62, duckStart: 6200, duckFade: 600, duckScale: 0.9 }
 ];
 
 function createWorldAudioController() {
@@ -39,6 +39,10 @@ function createWorldAudioController() {
         const t = Math.max(0, 1 - dist / item.fade);
         targetGain = t * t * item.maxGain;
         targetPan = -Math.min(1, dist / Math.max(1, item.fade * 0.75));
+      }
+      if (item.duckStart !== undefined && playerX > item.duckStart) {
+        const dt = Math.min(1, (playerX - item.duckStart) / Math.max(1, item.duckFade || 1));
+        targetGain *= 1 - dt * (1 - item.duckScale);
       }
       item.gain.gain.setTargetAtTime(targetGain, now, 0.14);
       item.pan.pan.setTargetAtTime(targetPan, now, 0.14);
